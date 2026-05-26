@@ -1,4 +1,4 @@
-export type TrainingRecordSource = "workspace" | "interview" | "data_audit";
+export type TrainingRecordSource = "workspace" | "interview" | "data_audit" | "factor_lab";
 export type WeakAreaSeverity = "low" | "medium" | "high";
 
 export interface TrainingRecord {
@@ -26,6 +26,7 @@ export interface TrainingStats {
   interviewSessions: number;
   workspaceSessions: number;
   dataAuditSessions: number;
+  factorLabSessions: number;
   averageScore: number | null;
   averageCoverageScore: number | null;
   averageClarityScore: number | null;
@@ -76,7 +77,10 @@ function sanitizeRecord(value: unknown): TrainingRecord | null {
     typeof candidate.id !== "string" ||
     typeof candidate.createdAt !== "string" ||
     typeof candidate.prompt !== "string" ||
-    (candidate.source !== "workspace" && candidate.source !== "interview" && candidate.source !== "data_audit")
+    (candidate.source !== "workspace" &&
+      candidate.source !== "interview" &&
+      candidate.source !== "data_audit" &&
+      candidate.source !== "factor_lab")
   ) {
     return null;
   }
@@ -240,6 +244,9 @@ function buildRecommendedPrompts(stats: Pick<TrainingStats, "totalSessions" | "a
   if (containsAny(riskText, ["缺少时间字段", "缺少价格字段", "疑似标签", "未来收益字段"])) {
     addUnique(prompts, "上传一份包含 date、symbol、close、volume 和 label 的 CSV，并解释哪些字段能做特征。");
   }
+  if (containsAny(riskText, ["future_return", "完整回测", "小样本"])) {
+    addUnique(prompts, "基于一个动量因子实验，继续设计分组回测和交易成本检查。");
+  }
 
   DEFAULT_RECOMMENDED_PROMPTS.forEach((prompt) => addUnique(prompts, prompt));
   return prompts.slice(0, 5);
@@ -322,6 +329,7 @@ export function getTrainingStats(records: TrainingRecord[]): TrainingStats {
   const interviewRecords = records.filter((record) => record.source === "interview");
   const workspaceRecords = records.filter((record) => record.source === "workspace");
   const dataAuditRecords = records.filter((record) => record.source === "data_audit");
+  const factorLabRecords = records.filter((record) => record.source === "factor_lab");
   const scoredRecords = interviewRecords.filter((record) => typeof record.totalScore === "number");
   const averageScore = roundAverage(scoredRecords.map((record) => record.totalScore as number));
   const averageCoverageScore = roundAverage(
@@ -345,6 +353,7 @@ export function getTrainingStats(records: TrainingRecord[]): TrainingStats {
     interviewSessions: interviewRecords.length,
     workspaceSessions: workspaceRecords.length,
     dataAuditSessions: dataAuditRecords.length,
+    factorLabSessions: factorLabRecords.length,
     averageScore,
     averageCoverageScore,
     averageClarityScore,

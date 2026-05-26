@@ -2,7 +2,7 @@
 
 QuantCoach is a learning-oriented quant training Agent workspace for students preparing for quant research, quant development, financial engineering, and data science internships.
 
-The MVP is intentionally simple: the backend uses a deterministic rule engine, and the frontend renders structured training workflows. There is no real LLM, database, login, payment, CSV ingestion, voice input, or backtest engine yet.
+The MVP is intentionally simple: the backend uses deterministic rules plus one minimal factor-calculation demo, and the frontend renders structured training workflows. There is no real LLM, database, login, payment, voice input, trading, or full backtest engine yet.
 
 ## Current Status
 
@@ -15,6 +15,7 @@ The MVP is intentionally simple: the backend uses a deterministic rule engine, a
 - `/progress` is now a local learning profile dashboard backed by browser `localStorage`.
 - Workspace analyses and interview answer scores are saved to local training history.
 - `/data-audit` is a local CSV Data Audit Lab that parses CSV fields in the browser, scores data readiness, flags leakage risks, and saves `data_audit` training records.
+- `/factor-lab` runs a minimal backend factor experiment from CSV: 1-day momentum, future 1-day return, IC, Rank IC, explanations, and risks.
 
 ## Backend Quick Start
 
@@ -108,6 +109,14 @@ Data Audit:
 4. The raw CSV is parsed locally in the browser and is not uploaded to the backend.
 5. The audit result is saved to local training history with `source=data_audit`.
 
+Factor Lab:
+
+1. Open `http://127.0.0.1:3000/factor-lab`.
+2. Upload a CSV with `date`, `symbol`, and `close`, or use the bundled sample CSV.
+3. Click `Run Factor Experiment`.
+4. Review IC Mean, Rank IC Mean, valid IC dates, calculated rows, explanations, and risks.
+5. The result is saved to local training history with `source=factor_lab`.
+
 Local history key:
 
 ```text
@@ -118,8 +127,9 @@ quantcoach_training_history_v1
 
 - No real LLM integration.
 - No real semantic answer scoring.
-- No real backtest engine.
+- No full backtest engine, trading simulation, transaction-cost model, or investment advice.
 - CSV audit is local field profiling only; no raw file upload or real backtest is performed.
+- Factor Lab is a minimal factor-evaluation demo; `future_return` is used only for evaluation and must not be used as a signal.
 - No user login, database, or account-based learning profile.
 - Progress history is browser-local only and does not sync across devices.
 - No voice input or speech recognition.

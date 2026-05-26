@@ -19,12 +19,15 @@ function formatDate(value: string): string {
   return date.toLocaleString();
 }
 
-function sourceTone(source: TrainingRecord["source"]): "blue" | "purple" | "orange" {
+function sourceTone(source: TrainingRecord["source"]): "blue" | "purple" | "orange" | "green" {
   if (source === "workspace") {
     return "blue";
   }
   if (source === "data_audit") {
     return "orange";
+  }
+  if (source === "factor_lab") {
+    return "green";
   }
   return "purple";
 }

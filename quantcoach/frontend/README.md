@@ -51,6 +51,7 @@ npm run build
 - `/workspace`: training workspace. Reads `prompt` from the URL and calls the backend automatically.
 - `/interview`: Interview Defense Mode with question generation, difficulty/category filters, answer practice, mock scoring, missing points, and improved answers.
 - `/data-audit`: local CSV field audit lab with preview, readiness score, leakage warnings, and recommended quant tasks.
+- `/factor-lab`: minimal factor experiment from CSV with IC, Rank IC, explanations, and risk prompts.
 - `/progress`: local learning profile dashboard based on browser training history.
 
 ## Interview Scoring
@@ -95,6 +96,7 @@ Saved events:
 - `/workspace`: saves one record after a successful backend analyze call.
 - `/interview`: saves one record after `Score My Answer`.
 - `/data-audit`: saves one record after a CSV audit, with `source=data_audit`.
+- `/factor-lab`: saves one record after a successful factor experiment, with `source=factor_lab`.
 
 `/progress` uses this history to show total sessions, average interview score, ability progress bars, common missing points, common risks, weak areas, recent sessions, and recommended next prompts.
 
@@ -118,6 +120,25 @@ Sample file:
 frontend/public/samples/factor_sample.csv
 ```
 
+## Factor Lab
+
+`/factor-lab` sends a CSV file to the local FastAPI backend and runs a minimal factor-evaluation demo.
+
+Current behavior:
+
+- Requires `date`, `symbol`, and `close`.
+- Computes a 1-day momentum factor.
+- Computes future 1-day return only for evaluation.
+- Computes cross-sectional IC and Rank IC by date.
+- Shows metric cards, IC series, calculated preview rows, explanations, risks, and next steps.
+- Saves risks into local training history as `source=factor_lab`.
+
+Sample file:
+
+```text
+frontend/public/samples/factor_lab_sample.csv
+```
+
 ## Fallback Behavior
 
 If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and render clearly marked fallback sample data.
@@ -126,7 +147,8 @@ If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and r
 
 - No real LLM.
 - No real semantic answer grading.
-- No real backtest charts.
+- No full backtest charts, positions, transaction costs, or equity curve.
 - No backend CSV upload; CSV audit is local browser parsing only.
+- Factor Lab sends the selected CSV to the local backend for a minimal calculation, but does not store raw files.
 - No backend persistence, login, account profile, or cross-device sync.
 - No speech or voice input.

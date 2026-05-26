@@ -128,3 +128,102 @@ Analyzes a quant problem or strategy idea and returns a structured training plan
 - Otherwise: `general_quant_training`
 
 More specific task keywords are evaluated before the broad `回测` fallback, so `LightGBM 预测收益并回测` remains `ml_prediction`.
+
+## POST /api/factor-lab/analyze
+
+Runs a minimal factor-evaluation demo from a CSV file. This endpoint does not change the `/api/analyze` contract.
+
+### Request
+
+Content type:
+
+```text
+multipart/form-data
+```
+
+Fields:
+
+- `file`: CSV file. Required.
+- `factor_name`: string. Default `momentum_1d`.
+- `momentum_window`: integer. Default `1`.
+- `forward_horizon`: integer. Default `1`.
+
+Required CSV columns after lowercasing and stripping field names:
+
+```text
+date, symbol, close
+```
+
+### Response Shape
+
+```json
+{
+  "experiment": {
+    "factor_name": "momentum_1d",
+    "momentum_window": 1,
+    "forward_horizon": 1,
+    "task_type": "factor_lab",
+    "summary": "..."
+  },
+  "data_profile": {
+    "rows": 12,
+    "columns": ["date", "symbol", "close", "volume", "return_1d", "factor", "future_return"],
+    "date_column": "date",
+    "symbol_column": "symbol",
+    "price_column": "close",
+    "start_date": "2024-01-01",
+    "end_date": "2024-01-04",
+    "asset_count": 3
+  },
+  "metrics": {
+    "ic_mean": 0.123456,
+    "rank_ic_mean": 0.2,
+    "ic_valid_dates": 2,
+    "sample_rows_after_calculation": 6
+  },
+  "ic_series": [
+    {
+      "date": "2024-01-02",
+      "ic": 0.12,
+      "rank_ic": 0.5
+    }
+  ],
+  "preview_rows": [
+    {
+      "date": "2024-01-02",
+      "symbol": "AAA",
+      "close": 10.2,
+      "factor": 0.02,
+      "future_return": -0.009804
+    }
+  ],
+  "explanations": [
+    {
+      "title": "IC 是什么",
+      "content": "..."
+    }
+  ],
+  "risks": [
+    {
+      "level": "WARNING",
+      "title": "future_return 只能用于评价",
+      "description": "未来收益不能作为建仓信号，否则构成未来函数。"
+    }
+  ],
+  "next_steps": ["尝试更长窗口 momentum_5d"]
+}
+```
+
+### Calculation Notes
+
+- `return_1d = close / close.shift(momentum_window) - 1`, grouped by `symbol`.
+- `factor = return_1d`.
+- `future_return = close.shift(-forward_horizon) / close - 1`, grouped by `symbol`.
+- IC is the per-date cross-sectional correlation of `factor` and `future_return`.
+- Rank IC is the same correlation after ranking both vectors.
+- Dates with fewer than 2 valid assets are skipped.
+- `future_return` is only for evaluation and must not be used as a signal.
+
+### Error Cases
+
+Missing required columns return HTTP 400 with a message naming the missing fields.

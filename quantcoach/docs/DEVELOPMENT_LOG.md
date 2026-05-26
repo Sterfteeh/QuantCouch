@@ -530,3 +530,138 @@ Confirmed Most Common Risks includes 疑似标签或未来收益字段
 - No strict full-file dtype inference.
 - No full-file missing-value statistics.
 - No large-file streaming or backend profiling.
+
+## 2026-05-26 Round 6 - Factor Lab Minimal Factor Experiment
+
+### Goal
+
+Add a minimal real quant-calculation demo without connecting an LLM, building a full backtest, adding login, adding a database, or changing the `/api/analyze` contract.
+
+### Completed
+
+- Added backend endpoint:
+
+```text
+POST /api/factor-lab/analyze
+```
+
+- Added backend service `factor_lab_service.py`.
+- Added multipart CSV upload support with `python-multipart`.
+- Added pandas-based CSV parsing and factor calculation.
+- Added required CSV field validation:
+  - `date`
+  - `symbol`
+  - `close`
+- Added 1-day momentum factor calculation:
+
+```text
+return_1d = close / close.shift(momentum_window) - 1
+factor = return_1d
+future_return = close.shift(-forward_horizon) / close - 1
+```
+
+- Added per-date cross-sectional IC and Rank IC.
+- Dates with fewer than 2 valid assets are skipped.
+- Added backend tests for:
+  - valid sample CSV
+  - missing `date`
+  - missing `symbol`
+  - missing `close`
+  - response shape
+  - small samples
+  - future_return risk prompt
+- Added frontend `/factor-lab` page.
+- Added frontend `runFactorLab(file, options)` API client using FormData.
+- Added Factor Lab response types.
+- Added sample CSV:
+
+```text
+frontend/public/samples/factor_lab_sample.csv
+```
+
+- Added Factor Lab UI:
+  - CSV upload
+  - Use sample CSV
+  - Download sample CSV
+  - parameter card
+  - Run Factor Experiment button
+  - IC Mean
+  - Rank IC Mean
+  - Valid IC Dates
+  - Sample Rows
+  - IC series table
+  - calculated preview rows
+  - explanation cards
+  - risk panel
+  - recommended next steps
+- Saves successful experiments to local training history with `source=factor_lab`.
+- `/progress` now counts Factor Lab Sessions and shows `factor_lab` recent sessions.
+- Factor Lab risks flow into Most Common Risks.
+- TopNav now links to `/factor-lab`.
+- `/data-audit` next-step panel now links to Factor Lab.
+
+### Verification
+
+Backend dependency note:
+
+```text
+The first pip install attempt used the machine default mirror and failed on pandas with an SSL/proxy issue.
+Retrying with official PyPI succeeded.
+```
+
+Backend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m pip install -r requirements.txt -i https://pypi.org/simple --trusted-host pypi.org --trusted-host files.pythonhosted.org
+python -m pytest
+```
+
+Result:
+
+```text
+21 passed in 1.05s
+```
+
+Frontend build:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run build
+```
+
+Result:
+
+```text
+Compiled successfully
+Route /factor-lab -> static, 6.22 kB
+```
+
+Browser smoke result:
+
+```text
+Opened /factor-lab
+Clicked Use sample CSV
+Confirmed factor_lab_sample.csv loaded
+Clicked Run Factor Experiment
+Confirmed IC / Rank IC metric section rendered
+Confirmed IC series table rendered
+Confirmed calculated preview rows rendered
+Confirmed future_return 只能用于评价 risk rendered
+Confirmed Saved to training history.
+Opened /progress
+Confirmed Factor Lab Sessions
+Confirmed factor_lab recent session
+Confirmed Factor Lab: factor_lab_sample.csv
+Confirmed Most Common Risks includes future_return 只能用于评价
+```
+
+### Known Gaps
+
+- Only `momentum_1d` is supported in the first UI.
+- This is factor evaluation, not a full backtest.
+- No transaction costs.
+- No grouped backtest.
+- No out-of-sample validation.
+- Small sample results are not stable and have no live-trading meaning.
+- No investment advice is provided.

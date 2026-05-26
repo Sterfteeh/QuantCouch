@@ -120,3 +120,65 @@ export interface ChatEntry {
   content: string;
   meta?: string;
 }
+
+export interface FactorLabExperiment {
+  factor_name: string;
+  momentum_window: number;
+  forward_horizon: number;
+  task_type: "factor_lab";
+  summary: string;
+}
+
+export interface FactorLabDataProfile {
+  rows: number;
+  columns: string[];
+  date_column: string;
+  symbol_column: string;
+  price_column: string;
+  start_date: string;
+  end_date: string;
+  asset_count: number;
+}
+
+export interface FactorLabMetrics {
+  ic_mean: number | null;
+  rank_ic_mean: number | null;
+  ic_valid_dates: number;
+  sample_rows_after_calculation: number;
+}
+
+export interface FactorLabICPoint {
+  date: string;
+  ic: number | null;
+  rank_ic: number | null;
+}
+
+export interface FactorLabPreviewRow {
+  date: string;
+  symbol: string;
+  close: number | null;
+  factor: number | null;
+  future_return: number | null;
+}
+
+export interface FactorLabExplanation {
+  title: string;
+  content: string;
+}
+
+export interface FactorLabRisk {
+  level: RiskLevel;
+  title: string;
+  description: string;
+}
+
+export interface FactorLabResponse {
+  experiment: FactorLabExperiment;
+  data_profile: FactorLabDataProfile;
+  metrics: FactorLabMetrics;
+  ic_series: FactorLabICPoint[];
+  preview_rows: FactorLabPreviewRow[];
+  explanations: FactorLabExplanation[];
+  risks: FactorLabRisk[];
+  next_steps: string[];
+}

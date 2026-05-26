@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, FlaskConical } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -49,6 +49,13 @@ export function RecommendedNextPanel({
           >
             <ArrowRight size={15} aria-hidden="true" />
             Start in Workspace
+          </Link>
+          <Link
+            href="/factor-lab"
+            className="ml-2 mt-3 inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-50"
+          >
+            <FlaskConical size={15} aria-hidden="true" />
+            Run a minimal Factor Lab demo
           </Link>
         </div>
       </CardBody>

@@ -72,6 +72,18 @@ The first version is a frontend-only training flow:
 - No LLM field interpretation.
 - Up to the first 100 rows are parsed for preview and field recognition.
 
+### Factor Lab
+
+User uploads a CSV with `date`, `symbol`, and `close`, or uses a bundled sample file. QuantCoach runs a minimal backend factor evaluation demo:
+
+- Compute a 1-day momentum factor.
+- Compute future 1-day return for evaluation.
+- Compute cross-sectional IC and Rank IC by date.
+- Show metric cards, IC series, calculated rows, explanations, risk prompts, and next steps.
+- Save the experiment into local training history as `source=factor_lab`.
+
+This is not a full backtest and does not produce trades, positions, transaction-cost estimates, or investment advice.
+
 ## MVP Scope
 
 - FastAPI backend.
@@ -80,6 +92,8 @@ The first version is a frontend-only training flow:
 - Next.js frontend with home page, workspace, and interview defense mode.
 - Local `/progress` learning profile dashboard.
 - Local `/data-audit` CSV field audit lab.
+- Backend `/api/factor-lab/analyze` minimal factor-evaluation API.
+- Frontend `/factor-lab` minimal factor experiment page.
 - React Flow mindmap.
 - Rule-template interview scoring.
 - Browser localStorage training history with key `quantcoach_training_history_v1`.
@@ -97,11 +111,12 @@ The first version is a frontend-only training flow:
 - Voice interview or speech recognition.
 - Backend database, login, account profile, or cross-device learning sync.
 - Server-side CSV storage or full-data profiling.
+- Full factor backtest, transaction-cost simulation, portfolio construction, or live trading.
 
 ## Roadmap
 
-1. Integrate LLM generation behind the stable response contract.
-2. Add semantic answer scoring and automatic assessment.
-3. Add backend data audit service for full CSV profiling.
-4. Add simple factor calculation and IC demo from audited data.
+1. Add grouped backtest demo for factor quantiles and turnover.
+2. Integrate LLM generation behind the stable response contract.
+3. Add semantic answer scoring and automatic assessment.
+4. Add backend data audit service for full CSV profiling.
 5. Add backend database persistence for training history.
