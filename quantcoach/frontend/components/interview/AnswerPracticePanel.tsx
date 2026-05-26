@@ -12,6 +12,7 @@ export function AnswerPracticePanel({
   category,
   answer,
   score,
+  savedNotice,
   onAnswerChange,
   onScore
 }: {
@@ -19,6 +20,7 @@ export function AnswerPracticePanel({
   category: QuestionCategory | null;
   answer: string;
   score: InterviewScoreResult | null;
+  savedNotice?: string | null;
   onAnswerChange: (answer: string) => void;
   onScore: () => void;
 }) {
@@ -65,6 +67,11 @@ export function AnswerPracticePanel({
             <SendHorizontal size={16} aria-hidden="true" />
             Score My Answer
           </Button>
+          {savedNotice ? (
+            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700">
+              {savedNotice}
+            </p>
+          ) : null}
         </CardBody>
       </Card>
 

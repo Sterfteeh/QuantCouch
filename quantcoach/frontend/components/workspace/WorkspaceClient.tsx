@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { analyzeQuantTask } from "@/lib/api";
 import { FALLBACK_ANALYSIS } from "@/lib/fallback";
+import { saveTrainingRecord } from "@/lib/trainingHistory";
 import type { AnalyzeResponse, ChatEntry } from "@/lib/types";
 
 import { InterviewPanel } from "./InterviewPanel";
@@ -68,6 +69,15 @@ export function WorkspaceClient() {
       const result = await analyzeQuantTask(trimmed, TRAINING_MODE);
       setAnalysis(result);
       setIsFallback(false);
+      saveTrainingRecord({
+        source: "workspace",
+        prompt: trimmed,
+        taskType: result.problem_card.task_type,
+        problemTitle: result.problem_card.title,
+        knowledgePoints: result.knowledge_points.map((point) => point.name),
+        risks: result.risks.map((risk) => risk.title),
+        nextRecommendedTopic: result.study_summary.next_recommended_topic
+      });
       setMessages((current) => [...current, createMessage("agent", buildAgentSummary(result), result.problem_card.task_type)]);
     } catch {
       setError(FALLBACK_NOTICE);

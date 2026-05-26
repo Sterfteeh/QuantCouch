@@ -268,3 +268,145 @@ No blank page
 - No saved training records.
 - No voice input or speech recognition.
 - No database or user profile persistence.
+
+## 2026-05-26 Round 4 - Local Training History And Progress Dashboard
+
+### Goal
+
+Upgrade QuantCoach from a single-session training tool into a frontend-only continuous training MVP by adding browser localStorage history and a real `/progress` learning profile page.
+
+### Completed
+
+- Added `frontend/lib/trainingHistory.ts`.
+- Added localStorage key:
+
+```text
+quantcoach_training_history_v1
+```
+
+- Added `TrainingRecord` storage fields for workspace and interview sessions:
+  - `id`
+  - `createdAt`
+  - `source`
+  - `prompt`
+  - `taskType`
+  - `problemTitle`
+  - `question`
+  - `answer`
+  - `totalScore`
+  - `coverageScore`
+  - `clarityScore`
+  - `riskAwarenessScore`
+  - `coveredPoints`
+  - `missingPoints`
+  - `knowledgePoints`
+  - `risks`
+  - `nextRecommendedTopic`
+- Added `getTrainingHistory`, `saveTrainingRecord`, `clearTrainingHistory`, and `getTrainingStats`.
+- `/interview` now saves a training record after `Score My Answer`.
+- `/interview` shows `Saved to training history.` after a successful score save attempt.
+- `/interview` now supports `/interview?prompt=...` and auto-generates questions for recommended prompt links.
+- `/workspace` now saves a training record after a successful backend analyze call.
+- Workspace save uses a 10-second duplicate guard for the same prompt and source.
+- Replaced `/progress` placeholder with a real dashboard:
+  - total sessions
+  - interview sessions
+  - workspace sessions
+  - average score
+  - Coverage / Clarity / Risk Awareness progress bars
+  - weak areas
+  - common missing points
+  - common risks
+  - recent sessions
+  - recommended next prompts
+  - clear local history button
+
+### Design Notes
+
+`TrainingStats` computes:
+
+- Average interview score from records with `totalScore`.
+- Average coverage, clarity, and risk-awareness scores from scored interview records.
+- Frequent task types from `taskType`.
+- Frequent missing points from `missingPoints`.
+- Frequent risks from workspace `risks`.
+- Weak areas using simple heuristic rules:
+  - low coverage average
+  - low risk-awareness average
+  - repeated IC / Rank IC gaps
+  - repeated overfitting / sample-out gaps
+  - repeated slippage / transaction-cost gaps
+  - low-scoring ML prediction sessions
+
+Recommended prompts are generated from weak areas and score dimensions. If there is no history, the dashboard shows three default prompts.
+
+### Verification
+
+Backend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m pytest
+```
+
+Result:
+
+```text
+14 passed in 0.39s
+```
+
+Frontend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run build
+```
+
+Result:
+
+```text
+Compiled successfully
+Route /progress -> static, 7.34 kB
+Route /interview -> static, 7.86 kB
+Route /workspace -> static, 62 kB
+```
+
+Local integration:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run dev -- --hostname 127.0.0.1 --port 3000
+```
+
+Browser smoke result:
+
+```text
+Opened /interview
+Generated interview questions from the factor research prompt
+Clicked Practice Answer
+Entered a mock answer
+Clicked Score My Answer
+Observed Saved to training history.
+Observed Answer Score
+Opened /progress
+Observed Progress Dashboard
+Observed interview record, average score, recent session, and recommended prompts
+Opened /workspace?prompt=...
+Observed agent summary, learning timeline, mindmap, parameters, risks, and interview follow-ups
+Returned to /progress
+Observed workspace record, workspace sessions, common risks, recent sessions, and recommendation actions
+```
+
+Note: the first browser attempt reused an older frontend dev process on port 3000, so client-side clicks did not update state. Restarting `npm run dev -- --hostname 127.0.0.1 --port 3000` fixed the issue. A screenshot capture attempt timed out in the browser tool, so no Round 4 screenshot artifact was saved.
+
+### Known Gaps
+
+- localStorage history only works in the current browser on the current machine.
+- No backend database.
+- No login or account-based profile.
+- No cross-device sync.
+- Interview scoring is still a rule-template score, not LLM semantic scoring.
+- The progress dashboard is heuristic and not a statistically rigorous learner model.

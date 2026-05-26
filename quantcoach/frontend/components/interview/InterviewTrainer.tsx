@@ -1,7 +1,8 @@
 "use client";
 
 import { AlertCircle, Loader2, ShieldQuestion } from "lucide-react";
-import { FormEvent, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
@@ -13,6 +14,7 @@ import {
   inferQuestionCategory,
   scoreInterviewAnswer
 } from "@/lib/interviewScoring";
+import { saveTrainingRecord } from "@/lib/trainingHistory";
 import type {
   AnalyzeResponse,
   InterviewQuestion,
@@ -53,7 +55,10 @@ function scoreLabel(score: InterviewScoreResult | null): string {
 }
 
 export function InterviewTrainer() {
-  const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
+  const searchParams = useSearchParams();
+  const urlPrompt = searchParams.get("prompt") ?? "";
+  const generatedUrlPrompt = useRef<string | null>(null);
+  const [prompt, setPrompt] = useState(urlPrompt.trim() || DEFAULT_PROMPT);
   const [analysis, setAnalysis] = useState<AnalyzeResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isFallback, setIsFallback] = useState(false);
@@ -64,6 +69,7 @@ export function InterviewTrainer() {
   const [activeQuestionId, setActiveQuestionId] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
   const [score, setScore] = useState<InterviewScoreResult | null>(null);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   const questions = useMemo(() => enrichQuestions(analysis), [analysis]);
   const activeQuestion = questions.find((question) => question.id === activeQuestionId) ?? questions[0] ?? null;
@@ -80,6 +86,7 @@ export function InterviewTrainer() {
     setIsLoading(true);
     setError(null);
     setScore(null);
+    setSavedNotice(null);
     setAnswer("");
     setActiveQuestionId(null);
 
@@ -109,14 +116,44 @@ export function InterviewTrainer() {
     setActiveQuestionId(question.id);
     setAnswer("");
     setScore(null);
+    setSavedNotice(null);
   }
 
   function handleScore() {
     if (!activeQuestion) {
       return;
     }
-    setScore(scoreInterviewAnswer(activeQuestion, answer));
+    const nextScore = scoreInterviewAnswer(activeQuestion, answer);
+    setScore(nextScore);
+    saveTrainingRecord({
+      source: "interview",
+      prompt,
+      taskType: analysis?.problem_card.task_type,
+      problemTitle: analysis?.problem_card.title,
+      question: activeQuestion.question,
+      answer,
+      totalScore: nextScore.totalScore,
+      coverageScore: nextScore.coverageScore,
+      clarityScore: nextScore.clarityScore,
+      riskAwarenessScore: nextScore.riskAwarenessScore,
+      coveredPoints: nextScore.coveredPoints,
+      missingPoints: nextScore.missingPoints
+    });
+    setSavedNotice("Saved to training history.");
   }
+
+  useEffect(() => {
+    const trimmed = urlPrompt.trim();
+    if (!trimmed || generatedUrlPrompt.current === trimmed) {
+      return;
+    }
+
+    generatedUrlPrompt.current = trimmed;
+    setPrompt(trimmed);
+    void generateQuestions(trimmed);
+    // The URL prompt should generate one interview set per distinct prompt value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlPrompt]);
 
   return (
     <AppShell>
@@ -233,6 +270,7 @@ export function InterviewTrainer() {
             category={activeQuestion?.category ?? null}
             answer={answer}
             score={score}
+            savedNotice={savedNotice}
             onAnswerChange={setAnswer}
             onScore={handleScore}
           />

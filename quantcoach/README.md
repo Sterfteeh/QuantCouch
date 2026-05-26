@@ -12,7 +12,8 @@ The MVP is intentionally simple: the backend uses a deterministic rule engine, a
 - The home page lets users submit a quant task.
 - The workspace calls the backend and renders chat, learning steps, React Flow mindmap, parameters, risks, knowledge points, interview follow-ups, and a study summary.
 - `/interview` is now an independent Interview Defense Mode page with question generation, filters, answer practice, mock scoring, missing points, and improved answers.
-- `/progress` is still a placeholder route.
+- `/progress` is now a local learning profile dashboard backed by browser `localStorage`.
+- Workspace analyses and interview answer scores are saved to local training history.
 
 ## Backend Quick Start
 
@@ -89,12 +90,28 @@ Interview:
 6. Click `Score My Answer`.
 7. Review score, covered points, missing points, feedback, and improved answer.
 
+Progress:
+
+1. Complete at least one workspace analysis or interview scoring session.
+2. Open `http://127.0.0.1:3000/progress`.
+3. Review total sessions, interview sessions, workspace sessions, and average score.
+4. Check Coverage, Clarity, and Risk Awareness progress bars.
+5. Review weak areas, common missing points, common risks, and recent sessions.
+6. Start the next recommended prompt in either Workspace or Interview mode.
+
+Local history key:
+
+```text
+quantcoach_training_history_v1
+```
+
 ## Current Limits
 
 - No real LLM integration.
 - No real semantic answer scoring.
 - No real backtest engine.
 - No CSV upload or data profiling.
-- No user login, database, or persistent learning profile.
+- No user login, database, or account-based learning profile.
+- Progress history is browser-local only and does not sync across devices.
 - No voice input or speech recognition.
 - Fallback sample data appears if the backend is unavailable.

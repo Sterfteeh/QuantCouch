@@ -49,7 +49,7 @@ npm run build
 - `/`: home page with product intro, prompt input, and feature cards.
 - `/workspace`: training workspace. Reads `prompt` from the URL and calls the backend automatically.
 - `/interview`: Interview Defense Mode with question generation, difficulty/category filters, answer practice, mock scoring, missing points, and improved answers.
-- `/progress`: placeholder route for future learning progress.
+- `/progress`: local learning profile dashboard based on browser training history.
 
 ## Interview Scoring
 
@@ -69,6 +69,32 @@ Rules:
 
 This is transparent mock scoring only. It is not LLM semantic scoring.
 
+## Local Training History
+
+Training history is stored in browser `localStorage`.
+
+Storage key:
+
+```text
+quantcoach_training_history_v1
+```
+
+Record fields:
+
+```text
+id, createdAt, source, prompt, taskType, problemTitle,
+question, answer, totalScore, coverageScore, clarityScore,
+riskAwarenessScore, coveredPoints, missingPoints,
+knowledgePoints, risks, nextRecommendedTopic
+```
+
+Saved events:
+
+- `/workspace`: saves one record after a successful backend analyze call.
+- `/interview`: saves one record after `Score My Answer`.
+
+`/progress` uses this history to show total sessions, average interview score, ability progress bars, common missing points, common risks, weak areas, recent sessions, and recommended next prompts.
+
 ## Fallback Behavior
 
 If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and render clearly marked fallback sample data.
@@ -79,5 +105,5 @@ If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and r
 - No real semantic answer grading.
 - No real backtest charts.
 - No CSV upload.
-- No user persistence.
+- No backend persistence, login, account profile, or cross-device sync.
 - No speech or voice input.

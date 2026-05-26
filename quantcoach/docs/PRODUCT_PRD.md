@@ -46,14 +46,30 @@ User submits a quant project or written-test prompt. QuantCoach generates interv
 - Feedback
 - Improved answer
 
+### Progress Dashboard
+
+User completes workspace analyses and interview answer scoring. QuantCoach stores the training events in browser localStorage and turns them into a lightweight learning profile:
+
+- Total sessions
+- Interview sessions
+- Workspace sessions
+- Average interview score
+- Coverage, clarity, and risk-awareness dimensions
+- Common missing points
+- Common strategy risks
+- Weak-area inference
+- Recommended next prompts
+
 ## MVP Scope
 
 - FastAPI backend.
 - Rule-engine mock Agent output.
 - Stable `/api/health` and `/api/analyze` contracts.
 - Next.js frontend with home page, workspace, and interview defense mode.
+- Local `/progress` learning profile dashboard.
 - React Flow mindmap.
 - Rule-template interview scoring.
+- Browser localStorage training history with key `quantcoach_training_history_v1`.
 
 ## Non-Goals For Phase 1
 
@@ -66,12 +82,12 @@ User submits a quant project or written-test prompt. QuantCoach generates interv
 - Real LLM integration.
 - Full backtest engine.
 - Voice interview or speech recognition.
-- Persistent user learning profile.
+- Backend database, login, account profile, or cross-device learning sync.
 
 ## Roadmap
 
-1. Add localStorage-based training history.
-2. Build `/progress` learning profile from local mock history.
-3. Add CSV upload mock flow and data-field inspection.
-4. Integrate LLM generation behind the stable response contract.
-5. Add semantic answer scoring and automatic assessment.
+1. Add CSV upload mock flow and data-field inspection.
+2. Integrate LLM generation behind the stable response contract.
+3. Add semantic answer scoring and automatic assessment.
+4. Add backend database persistence for training history.
+5. Build account-based progress sync after login is introduced.
