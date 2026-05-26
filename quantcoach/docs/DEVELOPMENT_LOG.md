@@ -1,0 +1,270 @@
+# QuantCoach Development Log
+
+## 2026-05-25 Round 1 - Backend API Contract MVP
+
+### Goal
+
+Create the initial backend structure for QuantCoach and stabilize the first mock Agent API contract.
+
+### Completed
+
+- Created `quantcoach/backend` FastAPI project structure.
+- Implemented `GET /api/health`.
+- Implemented `POST /api/analyze`.
+- Added deterministic task-type detection for:
+  - `factor_research`
+  - `timing_backtest`
+  - `ml_prediction`
+  - `pair_trading`
+  - `general_quant_training`
+- Added structured templates for problem cards, knowledge points, learning steps, parameters, risks, mindmaps, interview questions, and study summaries.
+- Added backend tests.
+- Added backend README, API contract, and Codex report template.
+
+### Verification
+
+```powershell
+cd quantcoach\backend
+python -m pip install -r requirements.txt -i https://pypi.org/simple --trusted-host pypi.org --trusted-host files.pythonhosted.org
+python -m pytest
+```
+
+Result:
+
+```text
+14 passed in 0.34s
+```
+
+HTTP smoke test:
+
+```text
+GET /api/health -> 200 OK, status=ok, service=quantcoach-backend
+POST /api/analyze -> 200 OK, task_type=ml_prediction, learning_steps=4, mindmap_nodes=7, risks=3, interview_questions=3
+```
+
+Note: the first dependency install attempt used the machine's default PyPI mirror and failed with an SSL/proxy error. Retrying with the official PyPI index succeeded.
+
+### Known Gaps
+
+- No frontend yet.
+- No OpenAI or other LLM integration.
+- No CSV ingestion.
+- No real backtest engine.
+- No persistence or user progress database.
+
+## 2026-05-25 Round 2 - Frontend MVP And Integration
+
+### Goal
+
+Build the frontend MVP on top of the existing backend without rewriting the backend or adding LLM, database, login, payment, CSV upload, or real backtest scope.
+
+### Completed
+
+- Created `quantcoach/frontend`.
+- Implemented Next.js App Router pages:
+  - `/`
+  - `/workspace`
+  - `/interview` placeholder
+  - `/progress` placeholder
+- Added TypeScript API types aligned with `backend/app/schemas.py`.
+- Added `analyzeQuantTask(userInput, mode)` in `frontend/lib/api.ts`.
+- Added fallback sample data in `frontend/lib/fallback.ts`.
+- Implemented the workspace layout:
+  - left chat panel
+  - center learning timeline
+  - right insight panel with React Flow mindmap, parameters, and risks
+  - lower knowledge, interview, and summary panels
+- Integrated React Flow with generated node positions when the backend has no `position` field.
+- Added loading, error, and backend-unavailable fallback states.
+- Updated root README, frontend README, and API contract.
+
+### Verification
+
+Backend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m pytest
+```
+
+Result:
+
+```text
+14 passed in 0.40s
+```
+
+Frontend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm install
+npm run build
+```
+
+Result:
+
+```text
+Compiled successfully
+Route / -> static
+Route /workspace -> static
+Route /interview -> static
+Route /progress -> static
+```
+
+Local integration smoke test:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run dev -- --hostname 127.0.0.1 --port 3000
+```
+
+Browser result:
+
+```text
+Opened http://127.0.0.1:3000
+Clicked Start Training
+Landed on /workspace?prompt=...
+Backend API mode displayed
+Training Dialogue found
+Structured Training Flow found
+Workflow Mind Map found
+Key Parameters found
+Risk Alerts found
+Knowledge Breakdown found
+Interview Follow-ups found
+Study Summary found
+BLOCKER risk found
+lookback_window parameter found
+Factor research interview question found
+```
+
+Screenshot:
+
+```text
+docs/round2-workspace-smoke.png
+```
+
+Note: the first `npm install` timed out after creating `node_modules` and `package-lock.json`; rerunning `npm install` completed successfully. `npm install` reported 5 dependency audit vulnerabilities from the npm dependency tree. No `npm audit fix --force` was run because that can introduce breaking dependency upgrades.
+
+### Known Gaps
+
+- No real LLM integration.
+- No real CSV upload.
+- No real backtest engine.
+- No user database or persistent learning profile.
+- Static frontend UI copy is mostly English to avoid Windows shell encoding corruption; backend-rendered training content still comes from the API response.
+
+## 2026-05-25 Round 3 - Interview Defense Mode
+
+### Goal
+
+Turn `/interview` from a placeholder into an independent quant interview training page without changing the backend API contract and without adding LLM, database, login, speech, CSV upload, or real backtest scope.
+
+### Completed
+
+- Implemented `/interview` as Interview Defense Mode.
+- Added prompt input and example prompts.
+- Calls existing `POST /api/analyze` and renders returned `interview_questions`.
+- Added backend-unavailable fallback sample data.
+- Added question difficulty filtering:
+  - `all`
+  - `easy`
+  - `medium`
+  - `hard`
+- Added frontend-derived category filtering:
+  - `strategy_logic`
+  - `risk_control`
+  - `metrics`
+  - `overfitting`
+  - `data_validity`
+- Added question cards with:
+  - question
+  - difficulty badge
+  - inferred category badge
+  - expected answer points
+  - reference answer toggle
+  - Practice Answer action
+- Added answer practice panel with free-text answer input.
+- Added transparent mock scoring:
+  - total score
+  - coverage score
+  - clarity score
+  - risk awareness score
+  - covered points
+  - missing points
+  - feedback
+  - improved answer
+
+### Design Notes
+
+Scoring formula:
+
+```text
+totalScore = 0.5 * coverageScore + 0.25 * clarityScore + 0.25 * riskAwarenessScore
+```
+
+Category inference is done only on the frontend. The backend `interview_questions` contract was not changed.
+
+### Verification
+
+Backend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m pytest
+```
+
+Result:
+
+```text
+14 passed in 0.36s
+```
+
+Frontend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run build
+```
+
+Result:
+
+```text
+Compiled successfully
+Route /interview -> static, 10.8 kB
+```
+
+Local browser smoke test:
+
+```text
+Opened http://127.0.0.1:3000/interview
+Generated 3 interview questions from the factor research prompt
+Filtered by difficulty=hard
+Filtered by category=data_validity
+Opened the reference answer
+Selected Practice Answer
+Entered a mock answer
+Clicked Score My Answer
+Observed Answer Score, Covered points, Missing points, Feedback, and Improved answer
+Verified backend-unavailable fallback after API timeout
+```
+
+Fallback result:
+
+```text
+Backend unavailable warning displayed
+Fallback badge displayed
+Fallback interview question displayed
+Practice Answer button displayed
+No blank page
+```
+
+### Known Gaps
+
+- Interview scoring is rule-template scoring, not LLM semantic scoring.
+- No saved training records.
+- No voice input or speech recognition.
+- No database or user profile persistence.

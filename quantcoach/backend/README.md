@@ -1,0 +1,117 @@
+# QuantCoach Backend
+
+FastAPI backend for the QuantCoach MVP. This first version uses a deterministic rule engine and templates instead of a real LLM or backtest engine.
+
+## Features In This Round
+
+- `GET /api/health` service health check.
+- `POST /api/analyze` structured quant training analysis.
+- Keyword-based task detection:
+  - `factor_research`
+  - `timing_backtest`
+  - `ml_prediction`
+  - `pair_trading`
+  - `general_quant_training`
+- Pydantic response contract for problem cards, knowledge points, learning steps, parameters, risks, mindmap data, interview questions, and study summary.
+- Pytest coverage for health, analyze response shape, and task-type detection.
+
+## Setup
+
+```powershell
+cd quantcoach\backend
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+macOS/Linux:
+
+```bash
+cd quantcoach/backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Environment
+
+Copy the example file if you want local overrides:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Default values:
+
+```env
+APP_ENV=development
+CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+```
+
+## Run
+
+```powershell
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+Backend base URL:
+
+```text
+http://127.0.0.1:8000
+```
+
+Interactive API docs:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+## Test Health
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/health
+```
+
+Expected response:
+
+```json
+{
+  "status": "ok",
+  "service": "quantcoach-backend"
+}
+```
+
+## Test Analyze
+
+```powershell
+Invoke-RestMethod `
+  -Method Post `
+  -Uri http://127.0.0.1:8000/api/analyze `
+  -ContentType "application/json" `
+  -Body '{"user_input":"给定股票日频数据，设计一个因子并回测，评价它是否有效。","mode":"intern_training"}'
+```
+
+The response includes:
+
+- `problem_card`
+- `knowledge_points`
+- `learning_steps`
+- `parameters`
+- `risks`
+- `mindmap`
+- `interview_questions`
+- `study_summary`
+
+## Run Tests
+
+```powershell
+pytest
+```
+
+## Current Boundaries
+
+- No OpenAI or external LLM integration yet.
+- No real CSV parsing yet.
+- No real backtest engine yet.
+- No database, login, or progress persistence yet.
+- Rule templates are deterministic and intentionally transparent for MVP validation.
