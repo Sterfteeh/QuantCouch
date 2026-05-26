@@ -1,4 +1,4 @@
-export type TrainingRecordSource = "workspace" | "interview";
+export type TrainingRecordSource = "workspace" | "interview" | "data_audit";
 export type WeakAreaSeverity = "low" | "medium" | "high";
 
 export interface TrainingRecord {
@@ -25,6 +25,7 @@ export interface TrainingStats {
   totalSessions: number;
   interviewSessions: number;
   workspaceSessions: number;
+  dataAuditSessions: number;
   averageScore: number | null;
   averageCoverageScore: number | null;
   averageClarityScore: number | null;
@@ -75,7 +76,7 @@ function sanitizeRecord(value: unknown): TrainingRecord | null {
     typeof candidate.id !== "string" ||
     typeof candidate.createdAt !== "string" ||
     typeof candidate.prompt !== "string" ||
-    (candidate.source !== "workspace" && candidate.source !== "interview")
+    (candidate.source !== "workspace" && candidate.source !== "interview" && candidate.source !== "data_audit")
   ) {
     return null;
   }
@@ -211,7 +212,7 @@ function buildWeakAreas(
   return weakAreas.slice(0, 6);
 }
 
-function buildRecommendedPrompts(stats: Pick<TrainingStats, "totalSessions" | "averageCoverageScore" | "averageClarityScore" | "averageRiskAwarenessScore" | "mostCommonMissingPoints">): string[] {
+function buildRecommendedPrompts(stats: Pick<TrainingStats, "totalSessions" | "averageCoverageScore" | "averageClarityScore" | "averageRiskAwarenessScore" | "mostCommonMissingPoints" | "mostCommonRisks">): string[] {
   if (stats.totalSessions === 0) {
     return DEFAULT_RECOMMENDED_PROMPTS;
   }
@@ -233,6 +234,11 @@ function buildRecommendedPrompts(stats: Pick<TrainingStats, "totalSessions" | "a
 
   if (containsAny(missingText, ["overfit", "overfitting", "过拟合", "样本外", "out-of-sample"])) {
     addUnique(prompts, "使用 LightGBM 预测未来收益，说明如何做时间序列切分并避免过拟合。");
+  }
+
+  const riskText = stats.mostCommonRisks.map((item) => item.name).join(" ");
+  if (containsAny(riskText, ["缺少时间字段", "缺少价格字段", "疑似标签", "未来收益字段"])) {
+    addUnique(prompts, "上传一份包含 date、symbol、close、volume 和 label 的 CSV，并解释哪些字段能做特征。");
   }
 
   DEFAULT_RECOMMENDED_PROMPTS.forEach((prompt) => addUnique(prompts, prompt));
@@ -315,6 +321,7 @@ export function clearTrainingHistory(): void {
 export function getTrainingStats(records: TrainingRecord[]): TrainingStats {
   const interviewRecords = records.filter((record) => record.source === "interview");
   const workspaceRecords = records.filter((record) => record.source === "workspace");
+  const dataAuditRecords = records.filter((record) => record.source === "data_audit");
   const scoredRecords = interviewRecords.filter((record) => typeof record.totalScore === "number");
   const averageScore = roundAverage(scoredRecords.map((record) => record.totalScore as number));
   const averageCoverageScore = roundAverage(
@@ -337,6 +344,7 @@ export function getTrainingStats(records: TrainingRecord[]): TrainingStats {
     totalSessions: records.length,
     interviewSessions: interviewRecords.length,
     workspaceSessions: workspaceRecords.length,
+    dataAuditSessions: dataAuditRecords.length,
     averageScore,
     averageCoverageScore,
     averageClarityScore,
@@ -352,7 +360,8 @@ export function getTrainingStats(records: TrainingRecord[]): TrainingStats {
     averageCoverageScore,
     averageClarityScore,
     averageRiskAwarenessScore,
-    mostCommonMissingPoints: baseStats.mostCommonMissingPoints
+    mostCommonMissingPoints: baseStats.mostCommonMissingPoints,
+    mostCommonRisks: baseStats.mostCommonRisks
   });
 
   return {

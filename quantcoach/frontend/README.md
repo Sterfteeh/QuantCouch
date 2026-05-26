@@ -9,6 +9,7 @@ Next.js App Router frontend for the QuantCoach MVP.
 - Tailwind CSS
 - React Flow via `@xyflow/react`
 - `lucide-react` icons
+- `papaparse` for local CSV parsing
 
 ## Environment
 
@@ -49,6 +50,7 @@ npm run build
 - `/`: home page with product intro, prompt input, and feature cards.
 - `/workspace`: training workspace. Reads `prompt` from the URL and calls the backend automatically.
 - `/interview`: Interview Defense Mode with question generation, difficulty/category filters, answer practice, mock scoring, missing points, and improved answers.
+- `/data-audit`: local CSV field audit lab with preview, readiness score, leakage warnings, and recommended quant tasks.
 - `/progress`: local learning profile dashboard based on browser training history.
 
 ## Interview Scoring
@@ -92,8 +94,29 @@ Saved events:
 
 - `/workspace`: saves one record after a successful backend analyze call.
 - `/interview`: saves one record after `Score My Answer`.
+- `/data-audit`: saves one record after a CSV audit, with `source=data_audit`.
 
 `/progress` uses this history to show total sessions, average interview score, ability progress bars, common missing points, common risks, weak areas, recent sessions, and recommended next prompts.
+
+## Data Audit Lab
+
+`/data-audit` uses `papaparse` to parse CSV files in the browser.
+
+Current behavior:
+
+- Supports `.csv` files.
+- Parses at most the first 100 rows for field recognition.
+- Shows the first 5 rows as a preview.
+- Does not upload the raw CSV to the backend.
+- Identifies time, asset, price, volume, return, and potential leakage fields.
+- Produces a 0-100 Data Readiness Score.
+- Saves audit risks into local training history.
+
+Sample file:
+
+```text
+frontend/public/samples/factor_sample.csv
+```
 
 ## Fallback Behavior
 
@@ -104,6 +127,6 @@ If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and r
 - No real LLM.
 - No real semantic answer grading.
 - No real backtest charts.
-- No CSV upload.
+- No backend CSV upload; CSV audit is local browser parsing only.
 - No backend persistence, login, account profile, or cross-device sync.
 - No speech or voice input.

@@ -19,8 +19,14 @@ function formatDate(value: string): string {
   return date.toLocaleString();
 }
 
-function sourceTone(source: TrainingRecord["source"]): "blue" | "purple" {
-  return source === "workspace" ? "blue" : "purple";
+function sourceTone(source: TrainingRecord["source"]): "blue" | "purple" | "orange" {
+  if (source === "workspace") {
+    return "blue";
+  }
+  if (source === "data_audit") {
+    return "orange";
+  }
+  return "purple";
 }
 
 export function RecentSessions({ records }: { records: TrainingRecord[] }) {

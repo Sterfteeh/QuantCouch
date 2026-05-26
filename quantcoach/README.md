@@ -14,6 +14,7 @@ The MVP is intentionally simple: the backend uses a deterministic rule engine, a
 - `/interview` is now an independent Interview Defense Mode page with question generation, filters, answer practice, mock scoring, missing points, and improved answers.
 - `/progress` is now a local learning profile dashboard backed by browser `localStorage`.
 - Workspace analyses and interview answer scores are saved to local training history.
+- `/data-audit` is a local CSV Data Audit Lab that parses CSV fields in the browser, scores data readiness, flags leakage risks, and saves `data_audit` training records.
 
 ## Backend Quick Start
 
@@ -99,6 +100,14 @@ Progress:
 5. Review weak areas, common missing points, common risks, and recent sessions.
 6. Start the next recommended prompt in either Workspace or Interview mode.
 
+Data Audit:
+
+1. Open `http://127.0.0.1:3000/data-audit`.
+2. Upload a `.csv` file or use the bundled sample CSV.
+3. Review field recognition, the first 5 preview rows, readiness score, audit risks, and suitable quant tasks.
+4. The raw CSV is parsed locally in the browser and is not uploaded to the backend.
+5. The audit result is saved to local training history with `source=data_audit`.
+
 Local history key:
 
 ```text
@@ -110,7 +119,7 @@ quantcoach_training_history_v1
 - No real LLM integration.
 - No real semantic answer scoring.
 - No real backtest engine.
-- No CSV upload or data profiling.
+- CSV audit is local field profiling only; no raw file upload or real backtest is performed.
 - No user login, database, or account-based learning profile.
 - Progress history is browser-local only and does not sync across devices.
 - No voice input or speech recognition.

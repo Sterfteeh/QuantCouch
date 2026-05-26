@@ -60,6 +60,18 @@ User completes workspace analyses and interview answer scoring. QuantCoach store
 - Weak-area inference
 - Recommended next prompts
 
+### Data Audit Lab
+
+User uploads a CSV in the browser. QuantCoach previews the first rows, identifies quant-relevant fields, flags data leakage and backtest-readiness issues, and saves the audit as a training-history event.
+
+The first version is a frontend-only training flow:
+
+- No raw CSV upload to the backend.
+- No database storage.
+- No real backtest.
+- No LLM field interpretation.
+- Up to the first 100 rows are parsed for preview and field recognition.
+
 ## MVP Scope
 
 - FastAPI backend.
@@ -67,6 +79,7 @@ User completes workspace analyses and interview answer scoring. QuantCoach store
 - Stable `/api/health` and `/api/analyze` contracts.
 - Next.js frontend with home page, workspace, and interview defense mode.
 - Local `/progress` learning profile dashboard.
+- Local `/data-audit` CSV field audit lab.
 - React Flow mindmap.
 - Rule-template interview scoring.
 - Browser localStorage training history with key `quantcoach_training_history_v1`.
@@ -83,11 +96,12 @@ User completes workspace analyses and interview answer scoring. QuantCoach store
 - Full backtest engine.
 - Voice interview or speech recognition.
 - Backend database, login, account profile, or cross-device learning sync.
+- Server-side CSV storage or full-data profiling.
 
 ## Roadmap
 
-1. Add CSV upload mock flow and data-field inspection.
-2. Integrate LLM generation behind the stable response contract.
-3. Add semantic answer scoring and automatic assessment.
-4. Add backend database persistence for training history.
-5. Build account-based progress sync after login is introduced.
+1. Integrate LLM generation behind the stable response contract.
+2. Add semantic answer scoring and automatic assessment.
+3. Add backend data audit service for full CSV profiling.
+4. Add simple factor calculation and IC demo from audited data.
+5. Add backend database persistence for training history.

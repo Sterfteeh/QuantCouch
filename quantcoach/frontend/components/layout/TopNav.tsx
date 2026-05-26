@@ -5,6 +5,7 @@ export function TopNav() {
   const navItems = [
     { href: "/workspace", label: "Workspace" },
     { href: "/interview", label: "Interview" },
+    { href: "/data-audit", label: "Data Audit" },
     { href: "/progress", label: "Progress" }
   ];
 

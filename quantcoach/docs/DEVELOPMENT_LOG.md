@@ -410,3 +410,123 @@ Note: the first browser attempt reused an older frontend dev process on port 300
 - No cross-device sync.
 - Interview scoring is still a rule-template score, not LLM semantic scoring.
 - The progress dashboard is heuristic and not a statistically rigorous learner model.
+
+## 2026-05-26 Round 5 - CSV Data Audit Lab
+
+### Goal
+
+Add a frontend-only CSV mock upload and data-field audit training page without changing `/api/analyze`, adding a database, adding login, connecting an LLM, or implementing real backtests.
+
+### Completed
+
+- Added `/data-audit`.
+- Added `papaparse` and `@types/papaparse`.
+- Added sample CSV:
+
+```text
+frontend/public/samples/factor_sample.csv
+```
+
+- Added local CSV parsing in the browser.
+- Parses up to the first 100 rows for field recognition.
+- Shows the first 5 rows as a preview table.
+- Added data audit rule engine in `frontend/lib/dataAudit.ts`.
+- Identifies:
+  - time fields
+  - asset fields
+  - price fields
+  - volume fields
+  - return fields
+  - potential leakage fields
+- Added audit risks:
+  - missing time field
+  - missing price field
+  - possible target / future-return leakage
+  - missing asset identifier
+  - missing volume / liquidity field
+  - too few fields
+- Added Data Readiness Score:
+
+```text
+Initial score = 100
+missing time field = -30
+missing price field = -35
+potential leakage field = -15
+missing asset field = -10
+missing volume field = -5
+field count < 3 = -10
+minimum score = 0
+```
+
+- Added suitable task recommendations:
+  - single-asset timing backtest
+  - momentum / moving-average strategy
+  - cross-sectional factor research
+  - group backtest
+  - Rank IC analysis
+  - ML prediction training with label boundary warning
+  - liquidity / turnover / transaction-cost analysis
+- Saves audit records to local training history with `source=data_audit`.
+- `/progress` now counts Data Audit Sessions and shows `data_audit` recent sessions.
+- Data audit risks flow into Most Common Risks.
+- Added `Data Audit` link to the top navigation.
+
+### Verification
+
+Backend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m pytest
+```
+
+Result:
+
+```text
+14 passed in 0.41s
+```
+
+Frontend build:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run build
+```
+
+Result:
+
+```text
+Compiled successfully
+Route /data-audit -> static, 17.6 kB
+```
+
+Browser smoke result:
+
+```text
+Open /data-audit
+Clicked Use sample schema
+Confirmed factor_sample.csv overview
+Confirmed field recognition panel
+Confirmed date, symbol, close, volume, and future_return fields
+Confirmed first rows include AAA and BBB
+Confirmed Data Readiness Score
+Confirmed WARNING risk for possible target / future-return leakage
+Confirmed suitable task recommendations include cross-sectional factor research and Rank IC analysis
+Confirmed Saved to training history.
+Open /progress
+Confirmed Data Audit Sessions
+Confirmed data_audit recent session
+Confirmed CSV audit: factor_sample.csv
+Confirmed Most Common Risks includes 疑似标签或未来收益字段
+```
+
+### Known Gaps
+
+- CSV is parsed only in the browser.
+- Raw CSV is not uploaded to the backend.
+- Only the first 100 rows are parsed for the audit.
+- The first 5 rows are shown in the preview.
+- No real backtest is run.
+- No strict full-file dtype inference.
+- No full-file missing-value statistics.
+- No large-file streaming or backend profiling.
