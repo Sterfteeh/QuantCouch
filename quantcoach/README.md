@@ -2,7 +2,7 @@
 
 QuantCoach is a learning-oriented quant training Agent workspace for students preparing for quant research, quant development, financial engineering, and data science internships.
 
-The MVP is intentionally simple: the backend uses deterministic rules plus minimal factor and grouped-backtest demos, and the frontend renders structured training workflows. There is no real LLM, database, login, payment, voice input, trading, or full backtest engine yet.
+The MVP is intentionally simple: the backend uses deterministic rules plus minimal factor, grouped-backtest, and parameter-sensitivity demos, and the frontend renders structured training workflows. There is no real LLM, database, login, payment, voice input, trading, or full backtest engine yet.
 
 ## Current Status
 
@@ -17,6 +17,7 @@ The MVP is intentionally simple: the backend uses deterministic rules plus minim
 - `/data-audit` is a local CSV Data Audit Lab that parses CSV fields in the browser, scores data readiness, flags leakage risks, and saves `data_audit` training records.
 - `/factor-lab` runs a minimal backend factor experiment from CSV: 1-day momentum, future 1-day return, IC, Rank IC, explanations, and risks.
 - `/backtest-lab` runs a minimal quantile backtest training demo from CSV: momentum factor groups, group forward returns, top-bottom spread, cost-adjusted spread, monotonicity, explanations, and risks.
+- `/sensitivity-lab` scans momentum windows, group counts, and transaction costs to teach parameter robustness, cost sensitivity, and overfitting risk.
 
 ## Backend Quick Start
 
@@ -126,6 +127,15 @@ Backtest Lab:
 4. Review Top-Bottom Spread, Cost Adjusted Spread, monotonicity, group returns, daily group returns, explanations, and risks.
 5. The result is saved to local training history with `source=backtest_lab`.
 
+Sensitivity Lab:
+
+1. Open `http://127.0.0.1:3000/sensitivity-lab`.
+2. Upload a CSV with `date`, `symbol`, and `close`, or use the bundled Backtest Lab sample CSV.
+3. Configure `momentum_windows`, `group_counts`, `transaction_costs`, and `forward_horizon`.
+4. Click `Run Sensitivity Analysis`.
+5. Review Stability Score, Positive Ratio, Monotonic Ratio, Cost Sensitive, Best/Worst combinations, results table, explanations, and risks.
+6. The result is saved to local training history with `source=sensitivity_lab`.
+
 Local history key:
 
 ```text
@@ -140,6 +150,7 @@ quantcoach_training_history_v1
 - CSV audit is local field profiling only; no raw file upload or real backtest is performed.
 - Factor Lab is a minimal factor-evaluation demo; `future_return` is used only for evaluation and must not be used as a signal.
 - Backtest Lab is a minimal grouped-return teaching demo; it is not a full trading system and does not model real slippage, liquidity, or execution constraints.
+- Sensitivity Lab is a parameter-scan teaching demo; it does not perform sample-out validation or prove production robustness.
 - No user login, database, or account-based learning profile.
 - Progress history is browser-local only and does not sync across devices.
 - No voice input or speech recognition.

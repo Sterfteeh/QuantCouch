@@ -257,3 +257,57 @@ export interface BacktestLabResponse {
   risks: BacktestLabRisk[];
   next_steps: string[];
 }
+
+export interface SensitivityLabExperiment {
+  task_type: "sensitivity_lab";
+  factor_name: string;
+  momentum_windows: number[];
+  group_counts: number[];
+  transaction_costs: number[];
+  forward_horizon: number;
+  summary: string;
+}
+
+export interface SensitivityLabDataProfile {
+  rows: number;
+  columns: string[];
+  start_date: string;
+  end_date: string;
+  asset_count: number;
+}
+
+export interface SensitivityLabResult {
+  momentum_window: number;
+  group_count: number;
+  transaction_cost: number;
+  top_bottom_spread: number | null;
+  cost_adjusted_spread: number | null;
+  is_monotonic: boolean;
+  valid_dates: number;
+  valid_rows: number;
+}
+
+export interface SensitivityLabSummaryMetrics {
+  best_by_cost_adjusted_spread: SensitivityLabResult | null;
+  worst_by_cost_adjusted_spread: SensitivityLabResult | null;
+  positive_ratio: number;
+  monotonic_ratio: number;
+  cost_sensitive: boolean;
+  stability_score: number;
+}
+
+export interface SensitivityLabRisk {
+  level: RiskLevel;
+  title: string;
+  description: string;
+}
+
+export interface SensitivityLabResponse {
+  experiment: SensitivityLabExperiment;
+  data_profile: SensitivityLabDataProfile;
+  results: SensitivityLabResult[];
+  summary_metrics: SensitivityLabSummaryMetrics;
+  explanations: BacktestLabExplanation[];
+  risks: SensitivityLabRisk[];
+  next_steps: string[];
+}

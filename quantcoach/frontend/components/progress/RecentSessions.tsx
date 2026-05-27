@@ -32,6 +32,9 @@ function sourceTone(source: TrainingRecord["source"]): "blue" | "purple" | "oran
   if (source === "backtest_lab") {
     return "red";
   }
+  if (source === "sensitivity_lab") {
+    return "purple";
+  }
   return "purple";
 }
 

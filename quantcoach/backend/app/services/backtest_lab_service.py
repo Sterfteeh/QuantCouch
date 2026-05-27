@@ -186,9 +186,23 @@ def _build_risks() -> list[dict[str, str]]:
     ]
 
 
-def analyze_backtest_lab_csv(
-    csv_bytes: bytes,
-    factor_name: str = "momentum_1d",
+def prepare_backtest_price_frame(csv_bytes: bytes) -> pd.DataFrame:
+    df = pd.read_csv(BytesIO(csv_bytes))
+    df = _normalize_columns(df)
+    _validate_columns(df)
+
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df["close"] = pd.to_numeric(df["close"], errors="coerce")
+    df = df.dropna(subset=["date", "symbol", "close"]).copy()
+    return df.sort_values(["symbol", "date"]).reset_index(drop=True)
+
+
+def build_backtest_data_profile(df: pd.DataFrame) -> dict[str, Any]:
+    return _build_data_profile(df)
+
+
+def run_quantile_backtest(
+    price_frame: pd.DataFrame,
     momentum_window: int = 1,
     forward_horizon: int = 1,
     group_count: int = 3,
@@ -203,14 +217,7 @@ def analyze_backtest_lab_csv(
     if transaction_cost < 0:
         raise ValueError("transaction_cost must be non-negative")
 
-    df = pd.read_csv(BytesIO(csv_bytes))
-    df = _normalize_columns(df)
-    _validate_columns(df)
-
-    df["date"] = pd.to_datetime(df["date"], errors="coerce")
-    df["close"] = pd.to_numeric(df["close"], errors="coerce")
-    df = df.dropna(subset=["date", "symbol", "close"]).copy()
-    df = df.sort_values(["symbol", "date"]).reset_index(drop=True)
+    df = price_frame.copy()
 
     grouped_close = df.groupby("symbol", group_keys=False)["close"]
     df["factor"] = grouped_close.transform(lambda series: series / series.shift(momentum_window) - 1)
@@ -254,6 +261,34 @@ def analyze_backtest_lab_csv(
     group_returns = _build_group_returns(assigned_rows, group_count)
 
     return {
+        "data_frame": df,
+        "group_returns": group_returns,
+        "spread_metrics": _build_spread_metrics(group_returns, group_count, transaction_cost),
+        "daily_group_returns": daily_group_returns[:20],
+        "preview_rows": _build_preview_rows(assigned_rows),
+        "valid_dates": len(daily_group_returns),
+        "valid_rows": int(len(assigned_rows)),
+    }
+
+
+def analyze_backtest_lab_csv(
+    csv_bytes: bytes,
+    factor_name: str = "momentum_1d",
+    momentum_window: int = 1,
+    forward_horizon: int = 1,
+    group_count: int = 3,
+    transaction_cost: float = 0.001,
+) -> dict[str, Any]:
+    price_frame = prepare_backtest_price_frame(csv_bytes)
+    calculation = run_quantile_backtest(
+        price_frame=price_frame,
+        momentum_window=momentum_window,
+        forward_horizon=forward_horizon,
+        group_count=group_count,
+        transaction_cost=transaction_cost,
+    )
+
+    return {
         "experiment": {
             "task_type": "backtest_lab",
             "factor_name": factor_name,
@@ -263,11 +298,11 @@ def analyze_backtest_lab_csv(
             "transaction_cost": transaction_cost,
             "summary": "A minimal quantile backtest demo that ranks assets by momentum and compares next-period group returns.",
         },
-        "data_profile": _build_data_profile(df),
-        "group_returns": group_returns,
-        "spread_metrics": _build_spread_metrics(group_returns, group_count, transaction_cost),
-        "daily_group_returns": daily_group_returns[:20],
-        "preview_rows": _build_preview_rows(assigned_rows),
+        "data_profile": _build_data_profile(calculation["data_frame"]),
+        "group_returns": calculation["group_returns"],
+        "spread_metrics": calculation["spread_metrics"],
+        "daily_group_returns": calculation["daily_group_returns"],
+        "preview_rows": calculation["preview_rows"],
         "explanations": _build_explanations(transaction_cost),
         "risks": _build_risks(),
         "next_steps": [

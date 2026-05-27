@@ -800,3 +800,132 @@ Confirmed Most Common Risks includes a Backtest Lab risk
 - No out-of-sample validation.
 - Small sample results are not stable and have no live-trading meaning.
 - No investment advice is provided.
+
+## 2026-05-27 Round 8 - Sensitivity Lab Parameter Robustness Demo
+
+### Goal
+
+Add a parameter sensitivity teaching demo without connecting an LLM, building a complex trading system, adding login, adding a database, or changing the `/api/analyze` contract.
+
+### Completed
+
+- Added backend endpoint:
+
+```text
+POST /api/sensitivity-lab/analyze
+```
+
+- Added backend service `sensitivity_lab_service.py`.
+- Lightly extracted reusable Backtest Lab helpers so Sensitivity Lab can reuse the existing grouped-return calculation.
+- Added parameter parsing for:
+  - `momentum_windows`
+  - `group_counts`
+  - `transaction_costs`
+  - `forward_horizon`
+- Added parameter-grid results:
+  - `top_bottom_spread`
+  - `cost_adjusted_spread`
+  - `is_monotonic`
+  - `valid_dates`
+  - `valid_rows`
+- Added summary metrics:
+  - best parameter combination by cost-adjusted spread
+  - worst parameter combination by cost-adjusted spread
+  - `positive_ratio`
+  - `monotonic_ratio`
+  - `cost_sensitive`
+  - `stability_score`
+- Added backend tests for:
+  - valid sample CSV
+  - missing `date`
+  - missing `symbol`
+  - missing `close`
+  - response shape
+  - parameter combination count
+  - stability score range
+  - parameter-overfitting risk
+  - small samples
+- Added frontend `/sensitivity-lab` page.
+- Added frontend `runSensitivityLab(file, options)` API client using FormData.
+- Added Sensitivity Lab response types.
+- Added Sensitivity Lab UI:
+  - CSV upload
+  - Use sample CSV
+  - Download sample CSV
+  - parameter-grid card
+  - Run Sensitivity Analysis button
+  - Stability Score
+  - Positive Ratio
+  - Monotonic Ratio
+  - Cost Sensitive
+  - Best/Worst parameter combinations
+  - Results Table
+  - explanation cards
+  - risk panel
+  - recommended next steps
+- Saves successful scans to local training history with `source=sensitivity_lab`.
+- `/progress` now counts Sensitivity Sessions and shows `sensitivity_lab` recent sessions.
+- Sensitivity Lab risks flow into Most Common Risks.
+- TopNav now links to `/sensitivity-lab`.
+- `/backtest-lab` next-step panel now links to Sensitivity Lab.
+
+### Verification
+
+Backend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m pytest
+```
+
+Result:
+
+```text
+38 passed in 1.73s
+```
+
+Frontend build:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run build
+```
+
+Result:
+
+```text
+Compiled successfully
+Route /sensitivity-lab -> static, 6.89 kB
+```
+
+Browser smoke result:
+
+```text
+Opened /sensitivity-lab
+Clicked Use sample CSV
+Confirmed backtest_lab_sample.csv loaded
+Clicked Run Sensitivity Analysis
+Confirmed Stability Score rendered
+Confirmed Positive Ratio rendered
+Confirmed Monotonic Ratio rendered
+Confirmed Cost Sensitive rendered
+Confirmed Best/Worst parameter combination cards rendered
+Confirmed Results Table rendered
+Confirmed 参数过拟合风险 rendered
+Confirmed Saved to training history.
+Opened /progress
+Confirmed Sensitivity Sessions
+Confirmed sensitivity_lab recent session
+Confirmed Sensitivity Lab: backtest_lab_sample.csv
+Confirmed Most Common Risks includes a Sensitivity Lab risk
+```
+
+### Known Gaps
+
+- Current demo only scans small comma-separated parameter grids.
+- This is a parameter sensitivity demo, not sample-out validation.
+- No realistic slippage model.
+- No liquidity constraints.
+- No real rebalance execution.
+- Small sample results are not stable and have no live-trading meaning.
+- No investment advice is provided.

@@ -53,6 +53,7 @@ npm run build
 - `/data-audit`: local CSV field audit lab with preview, readiness score, leakage warnings, and recommended quant tasks.
 - `/factor-lab`: minimal factor experiment from CSV with IC, Rank IC, explanations, and risk prompts.
 - `/backtest-lab`: minimal quantile backtest demo from CSV with group returns, top-bottom spread, cost-adjusted spread, and risk prompts.
+- `/sensitivity-lab`: parameter sensitivity demo from CSV with stability score, positive ratio, monotonic ratio, cost sensitivity, and best/worst parameter combinations.
 - `/progress`: local learning profile dashboard based on browser training history.
 
 ## Interview Scoring
@@ -99,6 +100,7 @@ Saved events:
 - `/data-audit`: saves one record after a CSV audit, with `source=data_audit`.
 - `/factor-lab`: saves one record after a successful factor experiment, with `source=factor_lab`.
 - `/backtest-lab`: saves one record after a successful quantile backtest demo, with `source=backtest_lab`.
+- `/sensitivity-lab`: saves one record after a successful parameter sensitivity scan, with `source=sensitivity_lab`.
 
 `/progress` uses this history to show total sessions, average interview score, ability progress bars, common missing points, common risks, weak areas, recent sessions, and recommended next prompts.
 
@@ -162,6 +164,26 @@ Sample file:
 frontend/public/samples/backtest_lab_sample.csv
 ```
 
+## Sensitivity Lab
+
+`/sensitivity-lab` sends a CSV file to the local FastAPI backend and scans a small parameter grid.
+
+Current behavior:
+
+- Reuses the Backtest Lab CSV schema: `date`, `symbol`, and `close`.
+- Scans comma-separated `momentum_windows`, `group_counts`, and `transaction_costs`.
+- Uses `forward_horizon=1` by default.
+- Computes top-bottom spread and simplified cost-adjusted spread for each parameter combination.
+- Shows Stability Score, Positive Ratio, Monotonic Ratio, Cost Sensitive, Best/Worst combinations, a results table, explanations, risks, and next steps.
+- Saves risks into local training history as `source=sensitivity_lab`.
+- Does not do sample-out validation, realistic slippage, liquidity modeling, or execution simulation.
+
+Sample file:
+
+```text
+frontend/public/samples/backtest_lab_sample.csv
+```
+
 ## Fallback Behavior
 
 If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and render clearly marked fallback sample data.
@@ -174,5 +196,6 @@ If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and r
 - No backend CSV upload; CSV audit is local browser parsing only.
 - Factor Lab sends the selected CSV to the local backend for a minimal calculation, but does not store raw files.
 - Backtest Lab sends the selected CSV to the local backend for a minimal grouped-return demo, but does not store raw files or perform a full trading backtest.
+- Sensitivity Lab sends the selected CSV to the local backend for a parameter scan, but does not store raw files or prove production robustness.
 - No backend persistence, login, account profile, or cross-device sync.
 - No speech or voice input.

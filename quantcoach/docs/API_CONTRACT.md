@@ -344,3 +344,99 @@ date, symbol, close
 ### Error Cases
 
 Missing required columns return HTTP 400 with a message naming the missing fields. Invalid non-positive windows, `group_count < 2`, or negative transaction costs also return HTTP 400.
+
+## POST /api/sensitivity-lab/analyze
+
+Runs a minimal parameter sensitivity teaching demo from a CSV file. This endpoint does not change the `/api/analyze` contract and is not sample-out validation or a production optimizer.
+
+### Request
+
+Content type:
+
+```text
+multipart/form-data
+```
+
+Fields:
+
+- `file`: CSV file. Required.
+- `momentum_windows`: comma-separated integers. Default `1,2,3`.
+- `group_counts`: comma-separated integers. Default `2,3,5`.
+- `transaction_costs`: comma-separated numbers. Default `0,0.001,0.003`.
+- `forward_horizon`: integer. Default `1`.
+
+Required CSV columns after lowercasing and stripping field names:
+
+```text
+date, symbol, close
+```
+
+### Response Shape
+
+```json
+{
+  "experiment": {
+    "task_type": "sensitivity_lab",
+    "factor_name": "momentum",
+    "momentum_windows": [1, 2, 3],
+    "group_counts": [2, 3, 5],
+    "transaction_costs": [0, 0.001, 0.003],
+    "forward_horizon": 1,
+    "summary": "..."
+  },
+  "data_profile": {
+    "rows": 30,
+    "columns": ["date", "symbol", "close", "volume"],
+    "start_date": "2024-01-01",
+    "end_date": "2024-01-06",
+    "asset_count": 5
+  },
+  "results": [
+    {
+      "momentum_window": 1,
+      "group_count": 3,
+      "transaction_cost": 0.001,
+      "top_bottom_spread": 0.002,
+      "cost_adjusted_spread": 0.0,
+      "is_monotonic": true,
+      "valid_dates": 3,
+      "valid_rows": 20
+    }
+  ],
+  "summary_metrics": {
+    "best_by_cost_adjusted_spread": {},
+    "worst_by_cost_adjusted_spread": {},
+    "positive_ratio": 0.66,
+    "monotonic_ratio": 0.5,
+    "cost_sensitive": true,
+    "stability_score": 62
+  },
+  "explanations": [
+    {
+      "title": "什么是参数敏感性",
+      "content": "..."
+    }
+  ],
+  "risks": [
+    {
+      "level": "WARNING",
+      "title": "参数过拟合风险",
+      "description": "如果只有某一个参数组合表现好，可能说明策略不稳健，需要样本外验证。"
+    }
+  ],
+  "next_steps": ["尝试更长样本区间"]
+}
+```
+
+### Calculation Notes
+
+- Each `momentum_window * group_count * transaction_cost` combination runs the same simplified grouped-return calculation as Backtest Lab.
+- `positive_ratio` is the share of valid combinations where `cost_adjusted_spread > 0`.
+- `monotonic_ratio` is the share of combinations where group returns are nondecreasing from low to high.
+- `cost_sensitive` is true when, for the same window and group count, cost-adjusted spread drops by more than `0.002` from zero-cost to highest-cost assumptions.
+- `stability_score` starts at 100, then subtracts:
+  - 30 if `positive_ratio < 0.5`
+  - 25 if `monotonic_ratio < 0.5`
+  - 20 if `cost_sensitive=true`
+  - 25 if more than half of combinations have `valid_dates=0`
+- Missing required columns return HTTP 400 with a message naming the missing fields.

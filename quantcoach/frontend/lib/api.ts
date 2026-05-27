@@ -1,4 +1,4 @@
-import type { AnalyzeResponse, BacktestLabResponse, FactorLabResponse } from "./types";
+import type { AnalyzeResponse, BacktestLabResponse, FactorLabResponse, SensitivityLabResponse } from "./types";
 
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
 
@@ -138,4 +138,50 @@ export async function runBacktestLab(
   }
 
   return response.json() as Promise<BacktestLabResponse>;
+}
+
+export async function runSensitivityLab(
+  file: File,
+  options: {
+    momentumWindows?: string;
+    groupCounts?: string;
+    transactionCosts?: string;
+    forwardHorizon?: number;
+  } = {},
+  timeoutMs = 18000
+): Promise<SensitivityLabResponse> {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("momentum_windows", options.momentumWindows ?? "1,2,3");
+  formData.append("group_counts", options.groupCounts ?? "2,3,5");
+  formData.append("transaction_costs", options.transactionCosts ?? "0,0.001,0.003");
+  formData.append("forward_horizon", String(options.forwardHorizon ?? 1));
+
+  let response: Response;
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/sensitivity-lab/analyze`, {
+      method: "POST",
+      body: formData,
+      signal: controller.signal
+    });
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+
+  if (!response.ok) {
+    let detail = `Sensitivity Lab request failed with status ${response.status}`;
+    try {
+      const body = (await response.json()) as { detail?: string };
+      if (body.detail) {
+        detail = body.detail;
+      }
+    } catch {
+      // Keep the status-based message when the backend does not return JSON.
+    }
+    throw new QuantCoachApiError(detail, response.status);
+  }
+
+  return response.json() as Promise<SensitivityLabResponse>;
 }

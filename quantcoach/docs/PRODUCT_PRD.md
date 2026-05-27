@@ -98,6 +98,30 @@ User uploads a CSV with `date`, `symbol`, and `close`, or uses a bundled sample 
 
 This is not a full trading system and does not model real orders, positions, slippage, liquidity constraints, or investment advice.
 
+### Sensitivity Lab
+
+User uploads a CSV with `date`, `symbol`, and `close`, or uses the bundled Backtest Lab sample file. QuantCoach scans a small parameter grid:
+
+- Momentum windows.
+- Quantile group counts.
+- Transaction-cost assumptions.
+- Forward-return horizon.
+
+The page teaches whether a grouped-return result is stable across nearby assumptions or only attractive under one parameter combination.
+
+The first version shows:
+
+- Stability Score.
+- Positive Ratio.
+- Monotonic Ratio.
+- Cost Sensitive flag.
+- Best and worst parameter combinations.
+- Results table.
+- Parameter overfitting and cost-sensitivity risks.
+- Local training-history save as `source=sensitivity_lab`.
+
+This is not sample-out validation and does not model real slippage, liquidity, order execution, or investment advice.
+
 ## MVP Scope
 
 - FastAPI backend.
@@ -110,6 +134,8 @@ This is not a full trading system and does not model real orders, positions, sli
 - Frontend `/factor-lab` minimal factor experiment page.
 - Backend `/api/backtest-lab/analyze` minimal quantile backtest API.
 - Frontend `/backtest-lab` grouped-return teaching page.
+- Backend `/api/sensitivity-lab/analyze` minimal parameter-sensitivity API.
+- Frontend `/sensitivity-lab` robustness teaching page.
 - React Flow mindmap.
 - Rule-template interview scoring.
 - Browser localStorage training history with key `quantcoach_training_history_v1`.
@@ -129,11 +155,12 @@ This is not a full trading system and does not model real orders, positions, sli
 - Server-side CSV storage or full-data profiling.
 - Full factor backtest, transaction-cost simulation, portfolio construction, or live trading.
 - Realistic order execution, liquidity constraints, or production-grade quantile backtesting.
+- Formal sample-out validation, walk-forward testing, or production-grade parameter optimization.
 
 ## Roadmap
 
 1. Add LLM generation behind the stable response contract.
-2. Add parameter sensitivity analysis for Factor Lab and Backtest Lab.
+2. Add sample-out validation and rolling-window demos.
 3. Add semantic answer scoring and automatic assessment.
 4. Add backend data audit service for full CSV profiling.
 5. Add backend database persistence for training history.
