@@ -3,11 +3,12 @@
 import { AlertCircle, Loader2, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 
+import { CoachExplainAction, CoachExplanationPanel } from "@/components/coach/CoachExplanationPanel";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
-import { runSensitivityLab } from "@/lib/api";
+import { explainWithCoach, runSensitivityLab } from "@/lib/api";
 import { saveTrainingRecord } from "@/lib/trainingHistory";
-import type { SensitivityLabResponse } from "@/lib/types";
+import type { CoachExplainResponse, SensitivityLabResponse } from "@/lib/types";
 
 import { SensitivityLabMetricsCards } from "./SensitivityLabMetricsCards";
 import { SensitivityLabParameterCard } from "./SensitivityLabParameterCard";
@@ -40,6 +41,9 @@ export function SensitivityLabClient() {
   const [isLoadingSample, setIsLoadingSample] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [coachExplanation, setCoachExplanation] = useState<CoachExplainResponse | null>(null);
+  const [isExplaining, setIsExplaining] = useState(false);
+  const [coachError, setCoachError] = useState<string | null>(null);
 
   async function handleUseSample() {
     setIsLoadingSample(true);
@@ -56,6 +60,7 @@ export function SensitivityLabClient() {
       const sampleFile = new File([blob], "backtest_lab_sample.csv", { type: "text/csv" });
       setSelectedFile(sampleFile);
       setResult(null);
+      setCoachExplanation(null);
     } catch {
       setError("Unable to load the sample CSV.");
     } finally {
@@ -72,6 +77,8 @@ export function SensitivityLabClient() {
     setResult(null);
     setError(null);
     setSavedNotice(null);
+    setCoachExplanation(null);
+    setCoachError(null);
   }
 
   async function handleRun() {
@@ -91,6 +98,8 @@ export function SensitivityLabClient() {
         forwardHorizon
       });
       setResult(response);
+      setCoachExplanation(null);
+      setCoachError(null);
       saveSensitivityLabHistory(selectedFile.name, response);
       setSavedNotice("Saved to training history.");
     } catch (runError) {
@@ -98,6 +107,25 @@ export function SensitivityLabClient() {
       setError(message);
     } finally {
       setIsRunning(false);
+    }
+  }
+
+  async function handleExplain() {
+    if (!result || isExplaining) {
+      return;
+    }
+
+    setIsExplaining(true);
+    setCoachError(null);
+
+    try {
+      const response = await explainWithCoach("sensitivity_lab", result as unknown as Record<string, unknown>, "learning", selectedFile ? `Sensitivity Lab: ${selectedFile.name}` : undefined);
+      setCoachExplanation(response);
+    } catch (explainError) {
+      const message = explainError instanceof Error ? explainError.message : "Unable to explain this result.";
+      setCoachError(message);
+    } finally {
+      setIsExplaining(false);
     }
   }
 
@@ -182,6 +210,11 @@ export function SensitivityLabClient() {
             <div className="mt-5 grid gap-5 xl:grid-cols-[1fr_1fr]">
               <SensitivityRiskPanel result={result} />
               <SensitivityNextStepsPanel result={result} savedNotice={savedNotice} />
+            </div>
+
+            <div className="mt-5 grid gap-5 xl:grid-cols-[0.75fr_1.25fr]">
+              <CoachExplainAction isLoading={isExplaining} error={coachError} onExplain={handleExplain} />
+              {coachExplanation ? <CoachExplanationPanel explanation={coachExplanation} /> : null}
             </div>
           </>
         ) : null}

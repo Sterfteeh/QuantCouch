@@ -228,6 +228,75 @@ date, symbol, close
 
 Missing required columns return HTTP 400 with a message naming the missing fields.
 
+## POST /api/coach/explain
+
+Explains an existing QuantCoach result for learning, risk review, and interview expression. This endpoint does not calculate metrics and does not modify the payload.
+
+### Request
+
+```json
+{
+  "source_type": "factor_lab",
+  "user_prompt": "Optional original prompt",
+  "payload": {},
+  "mode": "learning"
+}
+```
+
+Fields:
+
+- `source_type`: `factor_lab`, `backtest_lab`, `sensitivity_lab`, `data_audit`, `workspace`, or `interview`.
+- `user_prompt`: optional string.
+- `payload`: existing result JSON.
+- `mode`: `learning`, `interview`, or `risk_review`.
+
+### Response Shape
+
+```json
+{
+  "source_type": "factor_lab",
+  "mode": "learning",
+  "provider": "fallback",
+  "executive_summary": "...",
+  "learning_explanation": [
+    {
+      "title": "...",
+      "content": "..."
+    }
+  ],
+  "risk_review": [
+    {
+      "level": "WARNING",
+      "title": "...",
+      "explanation": "...",
+      "mitigation": "..."
+    }
+  ],
+  "interview_answer": {
+    "short_answer": "...",
+    "structured_answer": "...",
+    "possible_followups": ["..."],
+    "weak_points_to_prepare": ["..."]
+  },
+  "next_steps": ["..."],
+  "disclaimer": "..."
+}
+```
+
+### Provider Behavior
+
+- `provider=fallback`: deterministic template explanation.
+- `provider=openai`: OpenAI-assisted explanation when `COACH_LLM_PROVIDER=openai` and `OPENAI_API_KEY` is configured.
+- If OpenAI is not configured, fails, or returns invalid schema, the service falls back to `provider=fallback`.
+
+### Safety Notes
+
+- The Coach prompt instructs the LLM not to change payload values.
+- The LLM must not recompute IC, Rank IC, Top-Bottom Spread, Sensitivity Score, or other metrics.
+- The LLM must not invent unprovided metrics.
+- The LLM must not provide investment advice, stock recommendations, or live trading signals.
+- Tests use fallback and do not call the external OpenAI API.
+
 ## POST /api/backtest-lab/analyze
 
 Runs a minimal quantile backtest teaching demo from a CSV file. This endpoint does not change the `/api/analyze` contract and is not a full trading backtest.

@@ -122,6 +122,18 @@ The first version shows:
 
 This is not sample-out validation and does not model real slippage, liquidity, order execution, or investment advice.
 
+### Coach Explain
+
+After a lab run, the user can request a structured explanation of the existing result. QuantCoach explains:
+
+- What the result means.
+- What cannot be over-interpreted.
+- How to express the result in an interview.
+- Main risks and mitigations.
+- Next learning steps.
+
+Coach Explain is explanation-only. It does not recalculate metrics, change payload values, recommend stocks, or produce trading signals. The first version uses deterministic fallback templates by default and can optionally call OpenAI when configured.
+
 ## MVP Scope
 
 - FastAPI backend.
@@ -136,6 +148,8 @@ This is not sample-out validation and does not model real slippage, liquidity, o
 - Frontend `/backtest-lab` grouped-return teaching page.
 - Backend `/api/sensitivity-lab/analyze` minimal parameter-sensitivity API.
 - Frontend `/sensitivity-lab` robustness teaching page.
+- Backend `/api/coach/explain` structured explanation API.
+- Frontend Coach explanation panel for Factor Lab, Backtest Lab, and Sensitivity Lab.
 - React Flow mindmap.
 - Rule-template interview scoring.
 - Browser localStorage training history with key `quantcoach_training_history_v1`.
@@ -156,11 +170,12 @@ This is not sample-out validation and does not model real slippage, liquidity, o
 - Full factor backtest, transaction-cost simulation, portfolio construction, or live trading.
 - Realistic order execution, liquidity constraints, or production-grade quantile backtesting.
 - Formal sample-out validation, walk-forward testing, or production-grade parameter optimization.
+- LLM-based numerical computation or investment advice.
 
 ## Roadmap
 
-1. Add LLM generation behind the stable response contract.
-2. Add sample-out validation and rolling-window demos.
+1. Add sample-out validation and rolling-window demos.
+2. Connect Coach Explain to Data Audit and Workspace.
 3. Add semantic answer scoring and automatic assessment.
 4. Add backend data audit service for full CSV profiling.
 5. Add backend database persistence for training history.

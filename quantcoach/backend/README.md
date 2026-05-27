@@ -9,6 +9,7 @@ FastAPI backend for the QuantCoach MVP. This first version uses a deterministic 
 - `POST /api/factor-lab/analyze` minimal CSV factor evaluation demo.
 - `POST /api/backtest-lab/analyze` minimal CSV quantile backtest teaching demo.
 - `POST /api/sensitivity-lab/analyze` minimal CSV parameter sensitivity teaching demo.
+- `POST /api/coach/explain` structured result explanation API with fallback templates and optional OpenAI support.
 - Keyword-based task detection:
   - `factor_research`
   - `timing_backtest`
@@ -20,6 +21,7 @@ FastAPI backend for the QuantCoach MVP. This first version uses a deterministic 
 - Pytest coverage for Factor Lab success, missing required fields, response shape, small samples, and future-return risk prompts.
 - Pytest coverage for Backtest Lab success, missing required fields, response shape, small samples, future-return risk prompts, and cost-adjusted spread.
 - Pytest coverage for Sensitivity Lab success, missing required fields, parameter-grid size, stability score, risk prompts, and small samples.
+- Pytest coverage for Coach explain fallback behavior, source-specific explanations, disclaimer, invalid source handling, and no external API dependency in tests.
 
 ## Setup
 
@@ -52,7 +54,12 @@ Default values:
 ```env
 APP_ENV=development
 CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+OPENAI_API_KEY=
+COACH_LLM_PROVIDER=none
+COACH_LLM_MODEL=gpt-4.1-mini
 ```
+
+Coach Explain uses fallback templates unless `COACH_LLM_PROVIDER=openai` and `OPENAI_API_KEY` is set. Tests do not call the external OpenAI API.
 
 ## Run
 
@@ -216,6 +223,35 @@ The response includes:
 - `risks`
 - `next_steps`
 
+## Test Coach Explain
+
+`POST /api/coach/explain` accepts JSON:
+
+- `source_type`: `factor_lab`, `backtest_lab`, `sensitivity_lab`, `data_audit`, `workspace`, or `interview`
+- `user_prompt`: optional original user prompt
+- `payload`: existing result JSON to explain
+- `mode`: `learning`, `interview`, or `risk_review`
+
+PowerShell example:
+
+```powershell
+Invoke-RestMethod `
+  -Method Post `
+  -Uri http://127.0.0.1:8000/api/coach/explain `
+  -ContentType "application/json" `
+  -Body '{"source_type":"factor_lab","mode":"learning","payload":{"metrics":{"ic_mean":0.12,"rank_ic_mean":0.2}}}'
+```
+
+The response includes:
+
+- `provider`
+- `executive_summary`
+- `learning_explanation`
+- `risk_review`
+- `interview_answer`
+- `next_steps`
+- `disclaimer`
+
 ## Run Tests
 
 ```powershell
@@ -228,6 +264,7 @@ pytest
 - Factor Lab parses CSV for a minimal factor calculation only.
 - Backtest Lab parses CSV for a minimal grouped-return calculation only.
 - Sensitivity Lab parses CSV for a minimal parameter scan only.
+- Coach Explain only explains existing payloads and never recalculates lab metrics.
 - No full backtest engine, trading execution, realistic slippage, liquidity model, or investment advice.
 - No database, login, or progress persistence yet.
 - Rule templates are deterministic and intentionally transparent for MVP validation.

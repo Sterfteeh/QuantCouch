@@ -9,6 +9,9 @@ export type Difficulty = "beginner" | "intermediate" | "advanced";
 export type StepStatus = "ready" | "in_progress" | "done";
 export type KnowledgeLevel = "core" | "supporting" | "advanced";
 export type RiskLevel = "INFO" | "WARNING" | "BLOCKER";
+export type CoachSourceType = "factor_lab" | "backtest_lab" | "sensitivity_lab" | "data_audit" | "workspace" | "interview";
+export type CoachExplainMode = "learning" | "interview" | "risk_review";
+export type CoachProvider = "fallback" | "openai";
 export type MindMapNodeType = "root" | "stage" | "metric" | "risk" | "output";
 export type QuestionDifficulty = "easy" | "medium" | "hard";
 export type QuestionCategory =
@@ -310,4 +313,35 @@ export interface SensitivityLabResponse {
   explanations: BacktestLabExplanation[];
   risks: SensitivityLabRisk[];
   next_steps: string[];
+}
+
+export interface CoachExplanationBlock {
+  title: string;
+  content: string;
+}
+
+export interface CoachRiskReviewItem {
+  level: RiskLevel;
+  title: string;
+  explanation: string;
+  mitigation: string;
+}
+
+export interface CoachInterviewAnswer {
+  short_answer: string;
+  structured_answer: string;
+  possible_followups: string[];
+  weak_points_to_prepare: string[];
+}
+
+export interface CoachExplainResponse {
+  source_type: CoachSourceType;
+  mode: CoachExplainMode;
+  provider: CoachProvider;
+  executive_summary: string;
+  learning_explanation: CoachExplanationBlock[];
+  risk_review: CoachRiskReviewItem[];
+  interview_answer: CoachInterviewAnswer;
+  next_steps: string[];
+  disclaimer: string;
 }

@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -106,3 +106,46 @@ class AnalyzeResponse(BaseModel):
     mindmap: MindMap
     interview_questions: list[InterviewQuestion]
     study_summary: StudySummary
+
+
+CoachSourceType = Literal["factor_lab", "backtest_lab", "sensitivity_lab", "data_audit", "workspace", "interview"]
+CoachMode = Literal["learning", "interview", "risk_review"]
+CoachProvider = Literal["fallback", "openai"]
+
+
+class CoachExplainRequest(BaseModel):
+    source_type: CoachSourceType
+    user_prompt: str | None = None
+    payload: dict[str, Any] = Field(default_factory=dict)
+    mode: CoachMode = "learning"
+
+
+class CoachExplanationBlock(BaseModel):
+    title: str
+    content: str
+
+
+class CoachRiskReviewItem(BaseModel):
+    level: RiskLevel
+    title: str
+    explanation: str
+    mitigation: str
+
+
+class CoachInterviewAnswer(BaseModel):
+    short_answer: str
+    structured_answer: str
+    possible_followups: list[str]
+    weak_points_to_prepare: list[str]
+
+
+class CoachExplainResponse(BaseModel):
+    source_type: CoachSourceType
+    mode: CoachMode
+    provider: CoachProvider
+    executive_summary: str
+    learning_explanation: list[CoachExplanationBlock]
+    risk_review: list[CoachRiskReviewItem]
+    interview_answer: CoachInterviewAnswer
+    next_steps: list[str]
+    disclaimer: str

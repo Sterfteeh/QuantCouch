@@ -4,10 +4,11 @@ import { AlertCircle, Loader2, Sigma } from "lucide-react";
 import { useState } from "react";
 
 import { AppShell } from "@/components/layout/AppShell";
+import { CoachExplainAction, CoachExplanationPanel } from "@/components/coach/CoachExplanationPanel";
 import { Badge } from "@/components/ui/Badge";
-import { runFactorLab } from "@/lib/api";
+import { explainWithCoach, runFactorLab } from "@/lib/api";
 import { saveTrainingRecord } from "@/lib/trainingHistory";
-import type { FactorLabResponse } from "@/lib/types";
+import type { CoachExplainResponse, FactorLabResponse } from "@/lib/types";
 
 import { FactorLabMetricsCards } from "./FactorLabMetricsCards";
 import { DataProfilePanel, ExplanationCards, FactorRiskPanel, NextStepsPanel } from "./FactorLabPanels";
@@ -39,6 +40,9 @@ export function FactorLabClient() {
   const [isLoadingSample, setIsLoadingSample] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [coachExplanation, setCoachExplanation] = useState<CoachExplainResponse | null>(null);
+  const [isExplaining, setIsExplaining] = useState(false);
+  const [coachError, setCoachError] = useState<string | null>(null);
 
   async function handleUseSample() {
     setIsLoadingSample(true);
@@ -55,6 +59,7 @@ export function FactorLabClient() {
       const sampleFile = new File([blob], "factor_lab_sample.csv", { type: "text/csv" });
       setSelectedFile(sampleFile);
       setResult(null);
+      setCoachExplanation(null);
     } catch {
       setError("Unable to load the sample CSV.");
     } finally {
@@ -71,6 +76,8 @@ export function FactorLabClient() {
     setResult(null);
     setError(null);
     setSavedNotice(null);
+    setCoachExplanation(null);
+    setCoachError(null);
   }
 
   async function handleRun() {
@@ -89,6 +96,8 @@ export function FactorLabClient() {
         forwardHorizon
       });
       setResult(response);
+      setCoachExplanation(null);
+      setCoachError(null);
       saveFactorLabHistory(selectedFile.name, response);
       setSavedNotice("Saved to training history.");
     } catch (runError) {
@@ -96,6 +105,25 @@ export function FactorLabClient() {
       setError(message);
     } finally {
       setIsRunning(false);
+    }
+  }
+
+  async function handleExplain() {
+    if (!result || isExplaining) {
+      return;
+    }
+
+    setIsExplaining(true);
+    setCoachError(null);
+
+    try {
+      const response = await explainWithCoach("factor_lab", result as unknown as Record<string, unknown>, "learning", selectedFile ? `Factor Lab: ${selectedFile.name}` : undefined);
+      setCoachExplanation(response);
+    } catch (explainError) {
+      const message = explainError instanceof Error ? explainError.message : "Unable to explain this result.";
+      setCoachError(message);
+    } finally {
+      setIsExplaining(false);
     }
   }
 
@@ -174,6 +202,11 @@ export function FactorLabClient() {
             <div className="mt-5 grid gap-5 xl:grid-cols-[1fr_1fr]">
               <FactorRiskPanel result={result} />
               <NextStepsPanel result={result} savedNotice={savedNotice} />
+            </div>
+
+            <div className="mt-5 grid gap-5 xl:grid-cols-[0.75fr_1.25fr]">
+              <CoachExplainAction isLoading={isExplaining} error={coachError} onExplain={handleExplain} />
+              {coachExplanation ? <CoachExplanationPanel explanation={coachExplanation} /> : null}
             </div>
           </>
         ) : null}

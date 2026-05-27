@@ -929,3 +929,113 @@ Confirmed Most Common Risks includes a Sensitivity Lab risk
 - No real rebalance execution.
 - Small sample results are not stable and have no live-trading meaning.
 - No investment advice is provided.
+
+## 2026-05-27 Round 9 - Coach Explain JSON Schema API
+
+### Goal
+
+Add an explanation-only Coach API for existing lab results. The Coach can explain results, review risks, generate interview wording, and recommend next learning steps without participating in numeric calculation or modifying results.
+
+### Completed
+
+- Added backend endpoint:
+
+```text
+POST /api/coach/explain
+```
+
+- Added Pydantic schemas:
+  - `CoachExplainRequest`
+  - `CoachExplainResponse`
+  - `CoachExplanationBlock`
+  - `CoachRiskReviewItem`
+  - `CoachInterviewAnswer`
+- Added backend services:
+  - `coach_service.py`
+  - `coach_prompt_builder.py`
+  - `coach_fallback.py`
+- Added deterministic fallback explanations for:
+  - `data_audit`
+  - `factor_lab`
+  - `backtest_lab`
+  - `sensitivity_lab`
+  - `workspace`
+  - `interview`
+- Added optional OpenAI path guarded by:
+
+```text
+OPENAI_API_KEY
+COACH_LLM_PROVIDER
+COACH_LLM_MODEL
+```
+
+- Added strict prompt constraints:
+  - do not change payload values
+  - do not recompute metrics
+  - do not invent metrics
+  - do not provide investment advice
+  - output schema-valid JSON only
+- Added tests for fallback behavior, source-specific content, empty payloads, invalid source type, disclaimer, and no external API dependency.
+- Added frontend API client `explainWithCoach`.
+- Added frontend `CoachExplanationPanel`.
+- Connected `Explain this result` to:
+  - `/factor-lab`
+  - `/backtest-lab`
+  - `/sensitivity-lab`
+
+### Verification
+
+Backend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m pytest
+```
+
+Result:
+
+```text
+47 passed in 1.69s
+```
+
+Frontend build:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run build
+```
+
+Result:
+
+```text
+Compiled successfully
+Factor Lab, Backtest Lab, and Sensitivity Lab routes compile with Coach explain controls.
+```
+
+Browser smoke result:
+
+```text
+Started backend with OPENAI_API_KEY empty and COACH_LLM_PROVIDER=none
+Opened /factor-lab
+Clicked Use sample CSV
+Clicked Run Factor Experiment
+Clicked Explain this result
+Confirmed Template explanation
+Confirmed Executive Summary
+Confirmed Risk Review
+Confirmed Interview Answer
+Confirmed disclaimer
+Opened /backtest-lab and repeated the same flow
+Confirmed Template explanation, Executive Summary, Risk Review, Interview Answer, and disclaimer
+Opened /sensitivity-lab and repeated the same flow
+Confirmed Template explanation, Executive Summary, Risk Review, Interview Answer, and disclaimer
+```
+
+### Known Gaps
+
+- Default provider is fallback unless OpenAI is configured.
+- Tests do not cover live external OpenAI calls.
+- Coach Explain is not yet connected to Data Audit or Workspace.
+- LLM does not and must not participate in numeric calculation.
+- Explanation quality depends on payload quality.
+- No investment advice is provided.

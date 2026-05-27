@@ -184,6 +184,21 @@ Sample file:
 frontend/public/samples/backtest_lab_sample.csv
 ```
 
+## Coach Explain
+
+Factor Lab, Backtest Lab, and Sensitivity Lab show an `Explain this result` button after a successful run.
+
+Current behavior:
+
+- Calls `POST /api/coach/explain`.
+- Sends the existing lab result as payload.
+- Displays executive summary, learning explanation, risk review, interview answer, next steps, and disclaimer.
+- Shows provider badge:
+  - `Template explanation` when backend provider is `fallback`.
+  - `LLM assisted explanation` when backend provider is `openai`.
+- Does not ask the LLM to calculate or change metrics.
+- Does not save a separate training-history record in this first version.
+
 ## Fallback Behavior
 
 If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and render clearly marked fallback sample data.
@@ -197,5 +212,6 @@ If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and r
 - Factor Lab sends the selected CSV to the local backend for a minimal calculation, but does not store raw files.
 - Backtest Lab sends the selected CSV to the local backend for a minimal grouped-return demo, but does not store raw files or perform a full trading backtest.
 - Sensitivity Lab sends the selected CSV to the local backend for a parameter scan, but does not store raw files or prove production robustness.
+- Coach Explain only interprets existing results and does not provide investment advice.
 - No backend persistence, login, account profile, or cross-device sync.
 - No speech or voice input.

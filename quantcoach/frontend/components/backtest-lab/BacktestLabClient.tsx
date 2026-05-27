@@ -3,11 +3,12 @@
 import { AlertCircle, Layers3, Loader2 } from "lucide-react";
 import { useState } from "react";
 
+import { CoachExplainAction, CoachExplanationPanel } from "@/components/coach/CoachExplanationPanel";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
-import { runBacktestLab } from "@/lib/api";
+import { explainWithCoach, runBacktestLab } from "@/lib/api";
 import { saveTrainingRecord } from "@/lib/trainingHistory";
-import type { BacktestLabResponse } from "@/lib/types";
+import type { BacktestLabResponse, CoachExplainResponse } from "@/lib/types";
 
 import { BacktestLabMetricsCards } from "./BacktestLabMetricsCards";
 import { BacktestLabParameterCard } from "./BacktestLabParameterCard";
@@ -41,6 +42,9 @@ export function BacktestLabClient() {
   const [isLoadingSample, setIsLoadingSample] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [coachExplanation, setCoachExplanation] = useState<CoachExplainResponse | null>(null);
+  const [isExplaining, setIsExplaining] = useState(false);
+  const [coachError, setCoachError] = useState<string | null>(null);
 
   async function handleUseSample() {
     setIsLoadingSample(true);
@@ -57,6 +61,7 @@ export function BacktestLabClient() {
       const sampleFile = new File([blob], "backtest_lab_sample.csv", { type: "text/csv" });
       setSelectedFile(sampleFile);
       setResult(null);
+      setCoachExplanation(null);
     } catch {
       setError("Unable to load the sample CSV.");
     } finally {
@@ -73,6 +78,8 @@ export function BacktestLabClient() {
     setResult(null);
     setError(null);
     setSavedNotice(null);
+    setCoachExplanation(null);
+    setCoachError(null);
   }
 
   async function handleRun() {
@@ -93,6 +100,8 @@ export function BacktestLabClient() {
         transactionCost
       });
       setResult(response);
+      setCoachExplanation(null);
+      setCoachError(null);
       saveBacktestLabHistory(selectedFile.name, response);
       setSavedNotice("Saved to training history.");
     } catch (runError) {
@@ -100,6 +109,25 @@ export function BacktestLabClient() {
       setError(message);
     } finally {
       setIsRunning(false);
+    }
+  }
+
+  async function handleExplain() {
+    if (!result || isExplaining) {
+      return;
+    }
+
+    setIsExplaining(true);
+    setCoachError(null);
+
+    try {
+      const response = await explainWithCoach("backtest_lab", result as unknown as Record<string, unknown>, "learning", selectedFile ? `Backtest Lab: ${selectedFile.name}` : undefined);
+      setCoachExplanation(response);
+    } catch (explainError) {
+      const message = explainError instanceof Error ? explainError.message : "Unable to explain this result.";
+      setCoachError(message);
+    } finally {
+      setIsExplaining(false);
     }
   }
 
@@ -186,6 +214,11 @@ export function BacktestLabClient() {
             <div className="mt-5 grid gap-5 xl:grid-cols-[1fr_1fr]">
               <BacktestRiskPanel result={result} />
               <BacktestNextStepsPanel result={result} savedNotice={savedNotice} />
+            </div>
+
+            <div className="mt-5 grid gap-5 xl:grid-cols-[0.75fr_1.25fr]">
+              <CoachExplainAction isLoading={isExplaining} error={coachError} onExplain={handleExplain} />
+              {coachExplanation ? <CoachExplanationPanel explanation={coachExplanation} /> : null}
             </div>
           </>
         ) : null}

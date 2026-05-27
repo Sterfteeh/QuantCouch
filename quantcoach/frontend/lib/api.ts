@@ -1,4 +1,12 @@
-import type { AnalyzeResponse, BacktestLabResponse, FactorLabResponse, SensitivityLabResponse } from "./types";
+import type {
+  AnalyzeResponse,
+  BacktestLabResponse,
+  CoachExplainMode,
+  CoachExplainResponse,
+  CoachSourceType,
+  FactorLabResponse,
+  SensitivityLabResponse
+} from "./types";
 
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
 
@@ -184,4 +192,49 @@ export async function runSensitivityLab(
   }
 
   return response.json() as Promise<SensitivityLabResponse>;
+}
+
+export async function explainWithCoach(
+  sourceType: CoachSourceType,
+  payload: Record<string, unknown>,
+  mode: CoachExplainMode = "learning",
+  userPrompt?: string,
+  timeoutMs = 12000
+): Promise<CoachExplainResponse> {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+
+  let response: Response;
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/coach/explain`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        source_type: sourceType,
+        user_prompt: userPrompt,
+        payload,
+        mode
+      }),
+      signal: controller.signal
+    });
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+
+  if (!response.ok) {
+    let detail = `Coach explain request failed with status ${response.status}`;
+    try {
+      const body = (await response.json()) as { detail?: string };
+      if (body.detail) {
+        detail = body.detail;
+      }
+    } catch {
+      // Keep the status-based message when the backend does not return JSON.
+    }
+    throw new QuantCoachApiError(detail, response.status);
+  }
+
+  return response.json() as Promise<CoachExplainResponse>;
 }
