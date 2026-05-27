@@ -1,4 +1,4 @@
-import { BarChart3, Brain, ClipboardCheck, Database, FlaskConical, MessageSquareText } from "lucide-react";
+import { BarChart3, Brain, ClipboardCheck, Database, FlaskConical, Layers3, MessageSquareText } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -57,12 +57,13 @@ function StatTile({
 export function StatsCards({ stats }: { stats: TrainingStats }) {
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
-        <StatTile label="Total Sessions" value={stats.totalSessions} helper="Workspace, interview, data audit, and factor lab records" icon={BarChart3} />
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-7">
+        <StatTile label="Total Sessions" value={stats.totalSessions} helper="Workspace, interview, data audit, factor lab, and backtest lab records" icon={BarChart3} />
         <StatTile label="Interview Sessions" value={stats.interviewSessions} helper="Mock-scored answer practices" icon={MessageSquareText} />
         <StatTile label="Workspace Sessions" value={stats.workspaceSessions} helper="Structured analyze runs" icon={ClipboardCheck} />
         <StatTile label="Data Audit Sessions" value={stats.dataAuditSessions} helper="Local CSV field audits" icon={Database} />
         <StatTile label="Factor Lab Sessions" value={stats.factorLabSessions} helper="Minimal IC experiments" icon={FlaskConical} />
+        <StatTile label="Backtest Lab Sessions" value={stats.backtestLabSessions} helper="Quantile return demos" icon={Layers3} />
         <StatTile label="Average Score" value={formatScore(stats.averageScore)} helper="Only scored interview answers" icon={Brain} />
       </div>
 

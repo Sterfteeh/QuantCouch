@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AlertTriangle, BookOpenCheck, Database, ListChecks } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
@@ -118,6 +119,13 @@ export function NextStepsPanel({
             </div>
           ))}
         </div>
+        <Link
+          href="/backtest-lab"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-slate-950/15 transition hover:bg-slate-800"
+        >
+          <ListChecks size={16} aria-hidden="true" />
+          Run a quantile backtest demo
+        </Link>
       </CardBody>
     </Card>
   );

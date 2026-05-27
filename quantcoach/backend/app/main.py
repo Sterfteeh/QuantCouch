@@ -3,7 +3,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import analyze, factor_lab, health
+from app.routers import analyze, backtest_lab, factor_lab, health
 
 
 def _parse_cors_origins() -> list[str]:
@@ -31,3 +31,4 @@ app.add_middleware(
 app.include_router(health.router, prefix="/api", tags=["health"])
 app.include_router(analyze.router, prefix="/api", tags=["analyze"])
 app.include_router(factor_lab.router, prefix="/api", tags=["factor-lab"])
+app.include_router(backtest_lab.router, prefix="/api", tags=["backtest-lab"])

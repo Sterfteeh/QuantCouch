@@ -1,4 +1,4 @@
-export type TrainingRecordSource = "workspace" | "interview" | "data_audit" | "factor_lab";
+export type TrainingRecordSource = "workspace" | "interview" | "data_audit" | "factor_lab" | "backtest_lab";
 export type WeakAreaSeverity = "low" | "medium" | "high";
 
 export interface TrainingRecord {
@@ -27,6 +27,7 @@ export interface TrainingStats {
   workspaceSessions: number;
   dataAuditSessions: number;
   factorLabSessions: number;
+  backtestLabSessions: number;
   averageScore: number | null;
   averageCoverageScore: number | null;
   averageClarityScore: number | null;
@@ -80,7 +81,8 @@ function sanitizeRecord(value: unknown): TrainingRecord | null {
     (candidate.source !== "workspace" &&
       candidate.source !== "interview" &&
       candidate.source !== "data_audit" &&
-      candidate.source !== "factor_lab")
+      candidate.source !== "factor_lab" &&
+      candidate.source !== "backtest_lab")
   ) {
     return null;
   }
@@ -330,6 +332,7 @@ export function getTrainingStats(records: TrainingRecord[]): TrainingStats {
   const workspaceRecords = records.filter((record) => record.source === "workspace");
   const dataAuditRecords = records.filter((record) => record.source === "data_audit");
   const factorLabRecords = records.filter((record) => record.source === "factor_lab");
+  const backtestLabRecords = records.filter((record) => record.source === "backtest_lab");
   const scoredRecords = interviewRecords.filter((record) => typeof record.totalScore === "number");
   const averageScore = roundAverage(scoredRecords.map((record) => record.totalScore as number));
   const averageCoverageScore = roundAverage(
@@ -354,6 +357,7 @@ export function getTrainingStats(records: TrainingRecord[]): TrainingStats {
     workspaceSessions: workspaceRecords.length,
     dataAuditSessions: dataAuditRecords.length,
     factorLabSessions: factorLabRecords.length,
+    backtestLabSessions: backtestLabRecords.length,
     averageScore,
     averageCoverageScore,
     averageClarityScore,

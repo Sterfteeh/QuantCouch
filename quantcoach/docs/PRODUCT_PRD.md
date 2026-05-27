@@ -84,6 +84,20 @@ User uploads a CSV with `date`, `symbol`, and `close`, or uses a bundled sample 
 
 This is not a full backtest and does not produce trades, positions, transaction-cost estimates, or investment advice.
 
+### Backtest Lab
+
+User uploads a CSV with `date`, `symbol`, and `close`, or uses a bundled sample file. QuantCoach runs a minimal quantile backtest teaching demo:
+
+- Compute a momentum factor.
+- Compute future return for evaluation.
+- Group assets by factor value per date.
+- Show group mean forward returns.
+- Show top-bottom spread and simplified cost-adjusted spread.
+- Explain monotonicity, transaction-cost sensitivity, and future-function boundaries.
+- Save the experiment into local training history as `source=backtest_lab`.
+
+This is not a full trading system and does not model real orders, positions, slippage, liquidity constraints, or investment advice.
+
 ## MVP Scope
 
 - FastAPI backend.
@@ -94,6 +108,8 @@ This is not a full backtest and does not produce trades, positions, transaction-
 - Local `/data-audit` CSV field audit lab.
 - Backend `/api/factor-lab/analyze` minimal factor-evaluation API.
 - Frontend `/factor-lab` minimal factor experiment page.
+- Backend `/api/backtest-lab/analyze` minimal quantile backtest API.
+- Frontend `/backtest-lab` grouped-return teaching page.
 - React Flow mindmap.
 - Rule-template interview scoring.
 - Browser localStorage training history with key `quantcoach_training_history_v1`.
@@ -112,11 +128,12 @@ This is not a full backtest and does not produce trades, positions, transaction-
 - Backend database, login, account profile, or cross-device learning sync.
 - Server-side CSV storage or full-data profiling.
 - Full factor backtest, transaction-cost simulation, portfolio construction, or live trading.
+- Realistic order execution, liquidity constraints, or production-grade quantile backtesting.
 
 ## Roadmap
 
-1. Add grouped backtest demo for factor quantiles and turnover.
-2. Integrate LLM generation behind the stable response contract.
+1. Add LLM generation behind the stable response contract.
+2. Add parameter sensitivity analysis for Factor Lab and Backtest Lab.
 3. Add semantic answer scoring and automatic assessment.
 4. Add backend data audit service for full CSV profiling.
 5. Add backend database persistence for training history.

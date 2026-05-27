@@ -7,6 +7,7 @@ export function TopNav() {
     { href: "/interview", label: "Interview" },
     { href: "/data-audit", label: "Data Audit" },
     { href: "/factor-lab", label: "Factor Lab" },
+    { href: "/backtest-lab", label: "Backtest Lab" },
     { href: "/progress", label: "Progress" }
   ];
 

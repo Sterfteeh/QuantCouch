@@ -7,6 +7,7 @@ FastAPI backend for the QuantCoach MVP. This first version uses a deterministic 
 - `GET /api/health` service health check.
 - `POST /api/analyze` structured quant training analysis.
 - `POST /api/factor-lab/analyze` minimal CSV factor evaluation demo.
+- `POST /api/backtest-lab/analyze` minimal CSV quantile backtest teaching demo.
 - Keyword-based task detection:
   - `factor_research`
   - `timing_backtest`
@@ -16,6 +17,7 @@ FastAPI backend for the QuantCoach MVP. This first version uses a deterministic 
 - Pydantic response contract for problem cards, knowledge points, learning steps, parameters, risks, mindmap data, interview questions, and study summary.
 - Pytest coverage for health, analyze response shape, and task-type detection.
 - Pytest coverage for Factor Lab success, missing required fields, response shape, small samples, and future-return risk prompts.
+- Pytest coverage for Backtest Lab success, missing required fields, response shape, small samples, future-return risk prompts, and cost-adjusted spread.
 
 ## Setup
 
@@ -138,6 +140,45 @@ The response includes:
 - `risks`
 - `next_steps`
 
+## Test Backtest Lab
+
+`POST /api/backtest-lab/analyze` accepts `multipart/form-data`:
+
+- `file`: CSV file
+- `factor_name`: default `momentum_1d`
+- `momentum_window`: default `1`
+- `forward_horizon`: default `1`
+- `group_count`: default `3`
+- `transaction_cost`: default `0.001`
+
+PowerShell example:
+
+```powershell
+Invoke-RestMethod `
+  -Method Post `
+  -Uri http://127.0.0.1:8000/api/backtest-lab/analyze `
+  -Form @{
+    file = Get-Item "C:\Users\23027\Documents\quantcouch\quantcoach\frontend\public\samples\backtest_lab_sample.csv"
+    factor_name = "momentum_1d"
+    momentum_window = "1"
+    forward_horizon = "1"
+    group_count = "3"
+    transaction_cost = "0.001"
+  }
+```
+
+The response includes:
+
+- `experiment`
+- `data_profile`
+- `group_returns`
+- `spread_metrics`
+- `daily_group_returns`
+- `preview_rows`
+- `explanations`
+- `risks`
+- `next_steps`
+
 ## Run Tests
 
 ```powershell
@@ -148,6 +189,7 @@ pytest
 
 - No OpenAI or external LLM integration yet.
 - Factor Lab parses CSV for a minimal factor calculation only.
-- No full backtest engine, trading execution, transaction costs, or investment advice.
+- Backtest Lab parses CSV for a minimal grouped-return calculation only.
+- No full backtest engine, trading execution, realistic slippage, liquidity model, or investment advice.
 - No database, login, or progress persistence yet.
 - Rule templates are deterministic and intentionally transparent for MVP validation.

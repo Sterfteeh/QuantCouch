@@ -665,3 +665,138 @@ Confirmed Most Common Risks includes future_return 只能用于评价
 - No out-of-sample validation.
 - Small sample results are not stable and have no live-trading meaning.
 - No investment advice is provided.
+
+## 2026-05-26 Round 7 - Backtest Lab Quantile Backtest Demo
+
+### Goal
+
+Add a minimal grouped-backtest teaching demo without connecting an LLM, building a complex trading system, adding login, adding a database, or changing the `/api/analyze` contract.
+
+### Completed
+
+- Added backend endpoint:
+
+```text
+POST /api/backtest-lab/analyze
+```
+
+- Added backend service `backtest_lab_service.py`.
+- Added pandas-based CSV parsing and required field validation:
+  - `date`
+  - `symbol`
+  - `close`
+- Added momentum factor calculation:
+
+```text
+factor = close / close.shift(momentum_window) - 1
+future_return = close.shift(-forward_horizon) / close - 1
+```
+
+- Added per-date quantile grouping with labels `G1_low ... G{n}_high`.
+- Added qcut grouping with rank fallback when duplicate factor values collapse bins.
+- Added group mean forward returns.
+- Added spread metrics:
+  - `top_mean_return`
+  - `bottom_mean_return`
+  - `top_bottom_spread`
+  - `cost_adjusted_spread`
+  - `is_monotonic`
+- Added backend tests for:
+  - valid sample CSV
+  - missing `date`
+  - missing `symbol`
+  - missing `close`
+  - response shape
+  - group count larger than valid asset count
+  - future_return risk prompt
+  - cost-adjusted spread field
+- Added frontend `/backtest-lab` page.
+- Added frontend `runBacktestLab(file, options)` API client using FormData.
+- Added Backtest Lab response types.
+- Added sample CSV:
+
+```text
+frontend/public/samples/backtest_lab_sample.csv
+```
+
+- Added Backtest Lab UI:
+  - CSV upload
+  - Use sample CSV
+  - Download sample CSV
+  - parameter card
+  - Run Quantile Backtest button
+  - Top-Bottom Spread
+  - Cost Adjusted Spread
+  - Is Monotonic
+  - Valid Dates
+  - group returns table
+  - daily group returns table
+  - calculated preview rows
+  - explanation cards
+  - risk panel
+  - recommended next steps
+- Saves successful experiments to local training history with `source=backtest_lab`.
+- `/progress` now counts Backtest Lab Sessions and shows `backtest_lab` recent sessions.
+- Backtest Lab risks flow into Most Common Risks.
+- TopNav now links to `/backtest-lab`.
+- `/factor-lab` next-step panel now links to Backtest Lab.
+
+### Verification
+
+Backend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m pytest
+```
+
+Result:
+
+```text
+29 passed in 1.14s
+```
+
+Frontend build:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run build
+```
+
+Result:
+
+```text
+Compiled successfully
+Route /backtest-lab -> static, 6.84 kB
+```
+
+Browser smoke result:
+
+```text
+Opened /backtest-lab
+Clicked Use sample CSV
+Confirmed backtest_lab_sample.csv loaded
+Clicked Run Quantile Backtest
+Confirmed Top-Bottom Spread rendered
+Confirmed Cost Adjusted Spread rendered
+Confirmed Is Monotonic rendered
+Confirmed Group Returns rendered
+Confirmed future_return risk rendered
+Confirmed Saved to training history.
+Opened /progress
+Confirmed Backtest Lab Sessions
+Confirmed backtest_lab recent session
+Confirmed Backtest Lab: backtest_lab_sample.csv
+Confirmed Most Common Risks includes a Backtest Lab risk
+```
+
+### Known Gaps
+
+- Current demo only supports `momentum_1d` in the UI.
+- This is a grouped-return teaching demo, not a full trading system.
+- No realistic slippage model.
+- No liquidity constraints.
+- No real rebalance execution.
+- No out-of-sample validation.
+- Small sample results are not stable and have no live-trading meaning.
+- No investment advice is provided.

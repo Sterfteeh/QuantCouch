@@ -182,3 +182,78 @@ export interface FactorLabResponse {
   risks: FactorLabRisk[];
   next_steps: string[];
 }
+
+export interface BacktestLabExperiment {
+  task_type: "backtest_lab";
+  factor_name: string;
+  momentum_window: number;
+  forward_horizon: number;
+  group_count: number;
+  transaction_cost: number;
+  summary: string;
+}
+
+export interface BacktestLabDataProfile {
+  rows: number;
+  columns: string[];
+  date_column: string;
+  symbol_column: string;
+  price_column: string;
+  start_date: string;
+  end_date: string;
+  asset_count: number;
+}
+
+export interface BacktestLabGroupReturn {
+  group: string;
+  mean_forward_return: number | null;
+  count: number;
+}
+
+export interface BacktestLabSpreadMetrics {
+  top_group: string;
+  bottom_group: string;
+  top_mean_return: number | null;
+  bottom_mean_return: number | null;
+  top_bottom_spread: number | null;
+  cost_adjusted_spread: number | null;
+  is_monotonic: boolean;
+}
+
+export interface BacktestLabDailyGroupReturn {
+  date: string;
+  top_bottom: number | null;
+  [groupName: string]: string | number | null;
+}
+
+export interface BacktestLabPreviewRow {
+  date: string;
+  symbol: string;
+  close: number | null;
+  factor: number | null;
+  future_return: number | null;
+  group: string;
+}
+
+export interface BacktestLabExplanation {
+  title: string;
+  content: string;
+}
+
+export interface BacktestLabRisk {
+  level: RiskLevel;
+  title: string;
+  description: string;
+}
+
+export interface BacktestLabResponse {
+  experiment: BacktestLabExperiment;
+  data_profile: BacktestLabDataProfile;
+  group_returns: BacktestLabGroupReturn[];
+  spread_metrics: BacktestLabSpreadMetrics;
+  daily_group_returns: BacktestLabDailyGroupReturn[];
+  preview_rows: BacktestLabPreviewRow[];
+  explanations: BacktestLabExplanation[];
+  risks: BacktestLabRisk[];
+  next_steps: string[];
+}

@@ -1,4 +1,4 @@
-import type { AnalyzeResponse, FactorLabResponse } from "./types";
+import type { AnalyzeResponse, BacktestLabResponse, FactorLabResponse } from "./types";
 
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
 
@@ -90,4 +90,52 @@ export async function runFactorLab(
   }
 
   return response.json() as Promise<FactorLabResponse>;
+}
+
+export async function runBacktestLab(
+  file: File,
+  options: {
+    factorName?: string;
+    momentumWindow?: number;
+    forwardHorizon?: number;
+    groupCount?: number;
+    transactionCost?: number;
+  } = {},
+  timeoutMs = 12000
+): Promise<BacktestLabResponse> {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("factor_name", options.factorName ?? "momentum_1d");
+  formData.append("momentum_window", String(options.momentumWindow ?? 1));
+  formData.append("forward_horizon", String(options.forwardHorizon ?? 1));
+  formData.append("group_count", String(options.groupCount ?? 3));
+  formData.append("transaction_cost", String(options.transactionCost ?? 0.001));
+
+  let response: Response;
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/backtest-lab/analyze`, {
+      method: "POST",
+      body: formData,
+      signal: controller.signal
+    });
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+
+  if (!response.ok) {
+    let detail = `Backtest Lab request failed with status ${response.status}`;
+    try {
+      const body = (await response.json()) as { detail?: string };
+      if (body.detail) {
+        detail = body.detail;
+      }
+    } catch {
+      // Keep the status-based message when the backend does not return JSON.
+    }
+    throw new QuantCoachApiError(detail, response.status);
+  }
+
+  return response.json() as Promise<BacktestLabResponse>;
 }

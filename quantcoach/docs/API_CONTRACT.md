@@ -227,3 +227,120 @@ date, symbol, close
 ### Error Cases
 
 Missing required columns return HTTP 400 with a message naming the missing fields.
+
+## POST /api/backtest-lab/analyze
+
+Runs a minimal quantile backtest teaching demo from a CSV file. This endpoint does not change the `/api/analyze` contract and is not a full trading backtest.
+
+### Request
+
+Content type:
+
+```text
+multipart/form-data
+```
+
+Fields:
+
+- `file`: CSV file. Required.
+- `factor_name`: string. Default `momentum_1d`.
+- `momentum_window`: integer. Default `1`.
+- `forward_horizon`: integer. Default `1`.
+- `group_count`: integer. Default `3`.
+- `transaction_cost`: number. Default `0.001`.
+
+Required CSV columns after lowercasing and stripping field names:
+
+```text
+date, symbol, close
+```
+
+### Response Shape
+
+```json
+{
+  "experiment": {
+    "task_type": "backtest_lab",
+    "factor_name": "momentum_1d",
+    "momentum_window": 1,
+    "forward_horizon": 1,
+    "group_count": 3,
+    "transaction_cost": 0.001,
+    "summary": "..."
+  },
+  "data_profile": {
+    "rows": 30,
+    "columns": ["date", "symbol", "close", "volume", "factor", "future_return"],
+    "date_column": "date",
+    "symbol_column": "symbol",
+    "price_column": "close",
+    "start_date": "2024-01-01",
+    "end_date": "2024-01-06",
+    "asset_count": 5
+  },
+  "group_returns": [
+    {
+      "group": "G1_low",
+      "mean_forward_return": 0.001,
+      "count": 10
+    }
+  ],
+  "spread_metrics": {
+    "top_group": "G3_high",
+    "bottom_group": "G1_low",
+    "top_mean_return": 0.003,
+    "bottom_mean_return": 0.001,
+    "top_bottom_spread": 0.002,
+    "cost_adjusted_spread": 0.0,
+    "is_monotonic": true
+  },
+  "daily_group_returns": [
+    {
+      "date": "2024-01-03",
+      "G1_low": 0.001,
+      "G2_mid": 0.002,
+      "G3_high": 0.003,
+      "top_bottom": 0.002
+    }
+  ],
+  "preview_rows": [
+    {
+      "date": "2024-01-03",
+      "symbol": "AAA",
+      "close": 10.1,
+      "factor": -0.009804,
+      "future_return": 0.029703,
+      "group": "G1_low"
+    }
+  ],
+  "explanations": [
+    {
+      "title": "什么是分组回测",
+      "content": "..."
+    }
+  ],
+  "risks": [
+    {
+      "level": "WARNING",
+      "title": "分组回测不是完整交易回测",
+      "description": "..."
+    }
+  ],
+  "next_steps": ["加入调仓频率和持仓权重"]
+}
+```
+
+### Calculation Notes
+
+- `factor = close / close.shift(momentum_window) - 1`, grouped by `symbol`.
+- `future_return = close.shift(-forward_horizon) / close - 1`, grouped by `symbol`.
+- Each valid date is grouped by factor value into `G1_low ... G{n}_high`.
+- Dates with fewer valid assets than `group_count` are skipped.
+- `top_bottom_spread = top_mean_return - bottom_mean_return`.
+- `cost_adjusted_spread = top_bottom_spread - 2 * transaction_cost`.
+- `is_monotonic` checks whether group mean returns are nondecreasing from low to high.
+- `future_return` is only for evaluation and must not be used as a signal.
+
+### Error Cases
+
+Missing required columns return HTTP 400 with a message naming the missing fields. Invalid non-positive windows, `group_count < 2`, or negative transaction costs also return HTTP 400.

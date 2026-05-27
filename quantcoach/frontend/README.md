@@ -52,6 +52,7 @@ npm run build
 - `/interview`: Interview Defense Mode with question generation, difficulty/category filters, answer practice, mock scoring, missing points, and improved answers.
 - `/data-audit`: local CSV field audit lab with preview, readiness score, leakage warnings, and recommended quant tasks.
 - `/factor-lab`: minimal factor experiment from CSV with IC, Rank IC, explanations, and risk prompts.
+- `/backtest-lab`: minimal quantile backtest demo from CSV with group returns, top-bottom spread, cost-adjusted spread, and risk prompts.
 - `/progress`: local learning profile dashboard based on browser training history.
 
 ## Interview Scoring
@@ -97,6 +98,7 @@ Saved events:
 - `/interview`: saves one record after `Score My Answer`.
 - `/data-audit`: saves one record after a CSV audit, with `source=data_audit`.
 - `/factor-lab`: saves one record after a successful factor experiment, with `source=factor_lab`.
+- `/backtest-lab`: saves one record after a successful quantile backtest demo, with `source=backtest_lab`.
 
 `/progress` uses this history to show total sessions, average interview score, ability progress bars, common missing points, common risks, weak areas, recent sessions, and recommended next prompts.
 
@@ -139,6 +141,27 @@ Sample file:
 frontend/public/samples/factor_lab_sample.csv
 ```
 
+## Backtest Lab
+
+`/backtest-lab` sends a CSV file to the local FastAPI backend and runs a minimal quantile backtest teaching demo.
+
+Current behavior:
+
+- Requires `date`, `symbol`, and `close`.
+- Computes a momentum factor from `close / close.shift(momentum_window) - 1`.
+- Computes future return only for evaluation.
+- Groups assets by factor value for each date.
+- Computes group mean forward returns, top-bottom spread, and a simplified cost-adjusted spread.
+- Shows metric cards, group returns, daily group returns, calculated preview rows, explanations, risks, and next steps.
+- Saves risks into local training history as `source=backtest_lab`.
+- Does not model real orders, positions, slippage, liquidity, or full portfolio execution.
+
+Sample file:
+
+```text
+frontend/public/samples/backtest_lab_sample.csv
+```
+
 ## Fallback Behavior
 
 If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and render clearly marked fallback sample data.
@@ -150,5 +173,6 @@ If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and r
 - No full backtest charts, positions, transaction costs, or equity curve.
 - No backend CSV upload; CSV audit is local browser parsing only.
 - Factor Lab sends the selected CSV to the local backend for a minimal calculation, but does not store raw files.
+- Backtest Lab sends the selected CSV to the local backend for a minimal grouped-return demo, but does not store raw files or perform a full trading backtest.
 - No backend persistence, login, account profile, or cross-device sync.
 - No speech or voice input.
