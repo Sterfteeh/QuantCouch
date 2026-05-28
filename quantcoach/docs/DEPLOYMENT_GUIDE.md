@@ -1,38 +1,43 @@
 # QuantCoach Deployment Guide
 
-## 1. Deployment Targets
+This guide prepares QuantCoach for deployment without actually deploying it. Do not connect production accounts or publish services until the repository owner explicitly authorizes that step.
 
-- Frontend: Vercel.
-- Backend: Render, Railway, or Fly.io.
+## 1. Local Development
 
-This guide documents deployment readiness. No production deployment has been performed in this round.
+Backend:
 
-## 2. Frontend Deployment - Vercel
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-1. Push the repository to GitHub.
-2. Create a new Vercel project from the repository.
-3. Set root directory to:
+Frontend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm install
+npm run dev -- --hostname 127.0.0.1 --port 3000
+```
+
+Local URLs:
 
 ```text
-quantcoach/frontend
+Backend:  http://127.0.0.1:8000
+Frontend: http://127.0.0.1:3000
 ```
 
-4. Build command:
+## 2. Backend Deployment
+
+Backend root directory:
 
 ```text
-npm run build
+backend
 ```
 
-5. Output is handled by Next.js.
-6. Add environment variable:
-
-```env
-NEXT_PUBLIC_API_BASE_URL=https://your-backend-domain
-```
-
-## 3. Backend Deployment - Render / Railway / Fly.io
-
-Backend root:
+If deploying from the outer `quantcouch` repository, use:
 
 ```text
 quantcoach/backend
@@ -44,37 +49,151 @@ Install command:
 pip install -r requirements.txt
 ```
 
-Start command:
+Production start command:
 
 ```text
-python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
 ```
 
-If the provider does not expose `$PORT`, configure the provider-specific port variable.
+Linux start script:
 
-## 4. Environment Variables
+```text
+bash start.sh
+```
+
+`backend/start.sh` uses:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}"
+```
+
+Windows local testing can continue to use:
+
+```powershell
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+## 3. Render Deployment
+
+Blueprint file:
+
+```text
+render.yaml
+```
+
+It assumes the deployment repository root is `quantcoach` and sets:
+
+```yaml
+rootDir: backend
+buildCommand: pip install -r requirements.txt
+startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+If the deployment repository root is the outer `quantcouch` directory, configure Render manually with:
+
+```text
+Root Directory: quantcoach/backend
+Build Command: pip install -r requirements.txt
+Start Command: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+Set environment variables in Render:
+
+```env
+APP_ENV=production
+CORS_ORIGINS=https://your-vercel-frontend-domain
+OPENAI_API_KEY=
+COACH_LLM_PROVIDER=none
+COACH_LLM_MODEL=gpt-4.1-mini
+```
+
+## 4. Railway Deployment
+
+Railway can use:
+
+```text
+backend/Procfile
+```
+
+Procfile command:
+
+```text
+web: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+Manual Railway settings:
+
+```text
+Root Directory: backend
+Install Command: pip install -r requirements.txt
+Start Command: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+If deploying from the outer `quantcouch` repository, set root directory to `quantcoach/backend`.
+
+## 5. Fly.io Deployment
+
+No Fly-specific config is committed in this round. Use the same backend start command:
+
+```text
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+Set the same backend environment variables listed above.
+
+## 6. Frontend Deployment - Vercel
+
+Frontend root directory:
+
+```text
+frontend
+```
+
+If deploying from the outer `quantcouch` repository, use:
+
+```text
+quantcoach/frontend
+```
+
+Build command:
+
+```text
+npm run build
+```
+
+Vercel output settings can use the default Next.js behavior.
+
+Production environment variable:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=https://your-backend-domain.com
+```
+
+Local `.env.example` remains:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
+```
+
+## 7. Environment Variables
 
 Frontend:
 
 ```env
-NEXT_PUBLIC_API_BASE_URL=https://your-backend-domain
+NEXT_PUBLIC_API_BASE_URL=https://your-backend-domain.com
 ```
 
 Backend:
 
 ```env
 APP_ENV=production
-CORS_ORIGINS=https://your-frontend-domain
+CORS_ORIGINS=https://your-frontend-domain.com
 OPENAI_API_KEY=
 COACH_LLM_PROVIDER=none
 COACH_LLM_MODEL=gpt-4.1-mini
 ```
 
-## 5. OpenAI Key
-
-Local fallback does not require an OpenAI key. If `OPENAI_API_KEY` is empty or `COACH_LLM_PROVIDER=none`, `/api/coach/explain` returns deterministic fallback explanations.
-
-To enable OpenAI-assisted explanations:
+Fallback Coach Explain does not require an OpenAI key. To enable OpenAI-assisted explanations later:
 
 ```env
 OPENAI_API_KEY=your_key
@@ -82,42 +201,62 @@ COACH_LLM_PROVIDER=openai
 COACH_LLM_MODEL=gpt-4.1-mini
 ```
 
-LLM output is still schema-validated and must not recalculate or alter numeric results.
+## 8. CORS Setup
 
-## 6. CORS
+Backend CORS is read from `CORS_ORIGINS` in `backend/app/main.py`.
 
-After deployment, backend CORS must allow the frontend domain:
+Rules:
+
+- Origins are comma-separated.
+- Local default is `http://localhost:3000,http://127.0.0.1:3000`.
+- Production should be the exact Vercel frontend domain.
+
+Example:
 
 ```env
-CORS_ORIGINS=https://your-frontend-domain
+CORS_ORIGINS=https://quantcoach.vercel.app
 ```
 
-For local development:
+For multiple frontend preview domains:
 
 ```env
-CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+CORS_ORIGINS=https://quantcoach.vercel.app,https://quantcoach-git-main-yourname.vercel.app
 ```
 
-## 7. Secrets
+## 9. Smoke Test After Deployment
 
-Do not commit `.env` files. Use platform secret management for API keys and deployment-specific URLs.
-
-## 8. Persistence Limit
-
-QuantCoach currently has no database. Training history is stored in browser localStorage:
+Backend health check:
 
 ```text
-quantcoach_training_history_v1
+GET https://your-backend-domain.com/api/health
 ```
 
-This means deployed users will keep progress only in their current browser and device.
+Expected response:
 
-## 9. Production Checklist
+```json
+{
+  "status": "ok",
+  "service": "quantcoach-backend"
+}
+```
 
-- `python -m pytest` passes in backend.
-- `npm run build` passes in frontend.
-- Backend `/api/health` returns 200.
-- Frontend `NEXT_PUBLIC_API_BASE_URL` points to deployed backend.
-- Backend `CORS_ORIGINS` includes deployed frontend.
-- `.env` is not committed.
-- Safety disclaimer is visible in Lab pages.
+Frontend checks:
+
+1. Open the deployed homepage.
+2. Click `Guided Demo`.
+3. Run a Workspace analysis.
+4. Run Factor Lab sample.
+5. Run Backtest Lab sample.
+6. Run Sensitivity Lab sample.
+7. Run OOS Lab sample.
+8. Click `Explain this result`.
+9. Open Progress and confirm local records.
+
+## 10. Troubleshooting
+
+- Frontend cannot reach backend: check `NEXT_PUBLIC_API_BASE_URL`.
+- Browser CORS error: check backend `CORS_ORIGINS` includes the exact frontend domain.
+- Backend starts locally but not on platform: check the platform-provided `$PORT` and start command.
+- Coach Explain returns fallback: this is expected when `COACH_LLM_PROVIDER=none` or no OpenAI key is configured.
+- Progress appears empty: training history is localStorage only and browser-specific.
+- `.env` accidentally appears in git status: do not commit it; keep secrets in platform environment settings.

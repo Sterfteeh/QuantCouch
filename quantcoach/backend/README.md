@@ -81,6 +81,22 @@ Interactive API docs:
 http://127.0.0.1:8000/docs
 ```
 
+## Production Start
+
+Linux deployment platforms can use:
+
+```bash
+bash start.sh
+```
+
+or:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+`start.sh` falls back to port `8000` when `PORT` is not set.
+
 ## Test Health
 
 ```powershell

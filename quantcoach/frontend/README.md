@@ -45,6 +45,30 @@ http://127.0.0.1:3000
 npm run build
 ```
 
+## Vercel Deployment
+
+Use the default Next.js deployment settings.
+
+If the repository root is `quantcoach`:
+
+```text
+Root Directory: frontend
+Build Command: npm run build
+```
+
+If deploying from the outer `quantcouch` repository:
+
+```text
+Root Directory: quantcoach/frontend
+Build Command: npm run build
+```
+
+Production environment variable:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=https://your-backend-domain.com
+```
+
 ## Pages
 
 - `/`: home page with product intro, prompt input, and feature cards.

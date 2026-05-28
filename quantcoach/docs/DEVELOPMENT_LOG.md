@@ -785,6 +785,147 @@ New docs exist under docs/
 - Coach Explain defaults to fallback templates unless OpenAI is configured.
 - Quant labs remain teaching demos and do not provide investment advice.
 
+## 2026-05-28 Round 12 - Deployment Hardening And Production Readiness
+
+### Goal
+
+Prepare QuantCoach for Vercel frontend deployment and Render/Railway/Fly.io backend deployment without adding product features, adding new quant labs, changing existing APIs, or refactoring backend calculation logic.
+
+### Completed
+
+- Confirmed backend CORS reads `CORS_ORIGINS` from environment variables.
+- Confirmed backend `.env.example` includes:
+  - `APP_ENV`
+  - `CORS_ORIGINS`
+  - `OPENAI_API_KEY`
+  - `COACH_LLM_PROVIDER`
+  - `COACH_LLM_MODEL`
+- Confirmed frontend `.env.example` includes `NEXT_PUBLIC_API_BASE_URL`.
+- Added backend Linux start script:
+
+```text
+backend/start.sh
+```
+
+- Added Railway-compatible Procfile:
+
+```text
+backend/Procfile
+```
+
+- Added Render blueprint:
+
+```text
+render.yaml
+```
+
+- Added deployment checklist:
+
+```text
+docs/DEPLOYMENT_CHECKLIST.md
+```
+
+- Expanded deployment guide with:
+  - local development
+  - backend deployment
+  - Render
+  - Railway
+  - Fly.io
+  - Vercel
+  - environment variables
+  - CORS setup
+  - smoke tests
+  - troubleshooting
+- Updated README with Deployment Quick Start, production env vars, health check, and checklist links.
+- Updated backend and frontend README deployment notes.
+
+### Verification
+
+Backend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m pytest
+```
+
+Result:
+
+```text
+57 passed in 2.93s
+```
+
+Frontend build:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run build
+```
+
+Result:
+
+```text
+Compiled successfully
+```
+
+Production start smoke:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run start -- --hostname 127.0.0.1 --port 3001
+```
+
+Result:
+
+```text
+http://127.0.0.1:3001 -> 200 OK
+```
+
+Production route smoke:
+
+```text
+/ -> 200
+/workspace -> 200
+/data-audit -> 200
+/factor-lab -> 200
+/backtest-lab -> 200
+/sensitivity-lab -> 200
+/oos-lab -> 200
+/interview -> 200
+/progress -> 200
+```
+
+Backend health smoke:
+
+```text
+http://127.0.0.1:8000/api/health -> 200 OK
+status=ok
+service=quantcoach-backend
+```
+
+Backend production-style start smoke:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8010
+```
+
+Result:
+
+```text
+http://127.0.0.1:8010/api/health -> 200 OK
+status=ok
+service=quantcoach-backend
+```
+
+### Known Gaps
+
+- No real deployment has been performed yet.
+- CORS production domain must be set after the frontend URL is known.
+- Training history remains browser-local localStorage.
+- No database or login.
+- OpenAI key remains optional.
+- Labs remain teaching demos and do not provide investment advice.
+
 ## 2026-05-26 Round 7 - Backtest Lab Quantile Backtest Demo
 
 ### Goal

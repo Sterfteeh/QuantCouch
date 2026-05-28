@@ -105,6 +105,66 @@ COACH_LLM_MODEL=gpt-4.1-mini
 
 Coach Explain uses fallback templates when `OPENAI_API_KEY` is empty or `COACH_LLM_PROVIDER=none`.
 
+## Deployment Quick Start
+
+Frontend can deploy to Vercel:
+
+```text
+Root Directory: quantcoach/frontend
+Build Command: npm run build
+Environment: NEXT_PUBLIC_API_BASE_URL=https://your-backend-domain.com
+```
+
+Backend can deploy to Render, Railway, or Fly.io:
+
+```text
+Root Directory: quantcoach/backend
+Install Command: pip install -r requirements.txt
+Start Command: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+If the deployment repository root is `quantcoach`, use `frontend` and `backend` as root directories instead.
+
+Backend also includes:
+
+```text
+backend/start.sh
+backend/Procfile
+render.yaml
+```
+
+Production backend environment variables:
+
+```env
+APP_ENV=production
+CORS_ORIGINS=https://your-frontend-domain.com
+OPENAI_API_KEY=
+COACH_LLM_PROVIDER=none
+COACH_LLM_MODEL=gpt-4.1-mini
+```
+
+Health check after deployment:
+
+```text
+https://your-backend-domain.com/api/health
+```
+
+Expected response:
+
+```json
+{
+  "status": "ok",
+  "service": "quantcoach-backend"
+}
+```
+
+Deployment docs:
+
+```text
+docs/DEPLOYMENT_GUIDE.md
+docs/DEPLOYMENT_CHECKLIST.md
+```
+
 ## API List
 
 - `GET /api/health`
@@ -143,6 +203,7 @@ docs/DEMO_GUIDE.md
 docs/INTERVIEW_TALK_TRACK.md
 docs/PORTFOLIO_SUMMARY.md
 docs/DEPLOYMENT_GUIDE.md
+docs/DEPLOYMENT_CHECKLIST.md
 ```
 
 ## Tests And Build
