@@ -1,4 +1,5 @@
 import { SendHorizontal } from "lucide-react";
+import Link from "next/link";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -68,9 +69,15 @@ export function AnswerPracticePanel({
             Score My Answer
           </Button>
           {savedNotice ? (
-            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700">
-              {savedNotice}
-            </p>
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700">
+              <p>{savedNotice}</p>
+              <Link
+                href="/progress"
+                className="mt-2 inline-flex items-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
+              >
+                Review Progress Dashboard
+              </Link>
+            </div>
           ) : null}
         </CardBody>
       </Card>

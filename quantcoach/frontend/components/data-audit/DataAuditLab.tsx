@@ -2,7 +2,8 @@
 
 import Papa from "papaparse";
 import { Loader2, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
@@ -107,6 +108,8 @@ function saveAuditHistory(result: DataAuditResult) {
 }
 
 export function DataAuditLab() {
+  const searchParams = useSearchParams();
+  const hasAutoLoadedDemo = useRef(false);
   const [result, setResult] = useState<DataAuditResult | null>(null);
   const [isParsing, setIsParsing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -158,6 +161,17 @@ export function DataAuditLab() {
     }
   }
 
+  useEffect(() => {
+    if (searchParams.get("demo") !== "1" || hasAutoLoadedDemo.current) {
+      return;
+    }
+
+    hasAutoLoadedDemo.current = true;
+    void handleUseSample();
+    // Guided demo should load the sample once when entered from the homepage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   return (
     <AppShell>
       <div className="mx-auto max-w-[1500px] px-5 py-6">
@@ -171,7 +185,7 @@ export function DataAuditLab() {
               <h1 className="mt-4 text-3xl font-black text-slate-950 md:text-4xl">Data Audit Lab</h1>
               <p className="mt-2 text-lg font-semibold text-slate-700">量化数据字段审计训练</p>
               <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-                上传一份 CSV，系统会检查字段结构、识别可用于量化分析的字段，并提示潜在的数据泄露、未来函数和回测限制。
+                上传一份 CSV，系统会检查字段结构、识别可用于量化分析的字段，并训练你发现标签泄露、未来字段和回测数据边界。当前限制：只在浏览器本地解析前 100 行，不上传原始文件，也不做真实回测。
               </p>
             </div>
             {isParsing ? (

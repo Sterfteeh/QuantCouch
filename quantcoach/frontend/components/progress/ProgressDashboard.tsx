@@ -50,7 +50,7 @@ export function ProgressDashboard() {
               <h1 className="mt-4 text-3xl font-black text-slate-950 md:text-4xl">Progress Dashboard</h1>
               <p className="mt-2 text-lg font-semibold text-slate-700">你的量化训练画像</p>
               <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-                Track workspace analyses and interview answer scores locally, then use the weak-area signals to choose the next practice task.
+                Track workspace analyses, lab runs, and interview answer scores locally, then use weak-area signals to choose the next practice task. Current limit: this learning profile is browser-local localStorage, not a synced database-backed account.
               </p>
               <p className="mt-2 text-xs font-medium text-slate-400">Storage key: {TRAINING_HISTORY_STORAGE_KEY}</p>
             </div>

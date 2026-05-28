@@ -4,6 +4,7 @@ import { AlertCircle, GitBranch, Loader2 } from "lucide-react";
 import { useState } from "react";
 
 import { CoachExplainAction, CoachExplanationPanel } from "@/components/coach/CoachExplanationPanel";
+import { SafetyNotice } from "@/components/common/SafetyNotice";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { explainWithCoach, runOosLab } from "@/lib/api";
@@ -145,7 +146,7 @@ export function OosLabClient() {
               <h1 className="mt-4 text-3xl font-black text-slate-950 md:text-4xl">Out-of-Sample Lab</h1>
               <p className="mt-2 text-lg font-semibold text-slate-700">样本外验证训练：检查策略是否过拟合</p>
               <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-                上传一份包含 date、symbol、close 的 CSV，系统会先在训练期选择参数，再在测试期验证同一参数，帮助你理解样本外退化和参数过拟合风险。
+                上传一份包含 date、symbol、close 的 CSV，系统会先在训练期选择参数，再在测试期验证同一参数，训练你理解样本外退化、参数过拟合和面试中的稳健性表达。当前限制：该实验用于理解样本外验证，不是完整交易系统，不构成投资建议。
               </p>
             </div>
             {isRunning ? (
@@ -161,6 +162,10 @@ export function OosLabClient() {
             )}
           </div>
         </section>
+
+        <div className="mt-5">
+          <SafetyNotice />
+        </div>
 
         {error ? (
           <div className="mt-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">

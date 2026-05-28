@@ -165,7 +165,7 @@ export function InterviewTrainer() {
               <h1 className="mt-4 text-3xl font-black text-slate-950 md:text-4xl">Interview Defense Mode</h1>
               <p className="mt-2 text-lg font-semibold text-slate-700">量化项目面试答辩训练</p>
               <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-                Train follow-up answers around strategy logic, risk awareness, parameter explanation, metric interpretation, and overfitting control.
+                Train follow-up answers around strategy logic, risk awareness, parameter explanation, metric interpretation, and overfitting control. Current limit: scoring is a transparent rule template, not LLM semantic grading or real voice interview assessment.
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-4">

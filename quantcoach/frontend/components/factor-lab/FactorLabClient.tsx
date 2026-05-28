@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { CoachExplainAction, CoachExplanationPanel } from "@/components/coach/CoachExplanationPanel";
+import { SafetyNotice } from "@/components/common/SafetyNotice";
 import { Badge } from "@/components/ui/Badge";
 import { explainWithCoach, runFactorLab } from "@/lib/api";
 import { saveTrainingRecord } from "@/lib/trainingHistory";
@@ -140,7 +141,7 @@ export function FactorLabClient() {
               <h1 className="mt-4 text-3xl font-black text-slate-950 md:text-4xl">Factor Lab</h1>
               <p className="mt-2 text-lg font-semibold text-slate-700">最小因子实验：从 CSV 到 IC</p>
               <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-                上传一份包含 date、symbol、close 的 CSV，系统会计算一个最小动量因子，并展示 IC、Rank IC 和未来函数风险解释。
+                上传一份包含 date、symbol、close 的 CSV，系统会计算一个最小动量因子，并训练你解释 IC、Rank IC、未来收益评价和未来函数边界。当前限制：这不是完整回测，不含交易成本和实盘执行。
               </p>
             </div>
             {isRunning ? (
@@ -156,6 +157,10 @@ export function FactorLabClient() {
             )}
           </div>
         </section>
+
+        <div className="mt-5">
+          <SafetyNotice />
+        </div>
 
         {error ? (
           <div className="mt-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">

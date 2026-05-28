@@ -666,6 +666,125 @@ Confirmed Most Common Risks includes future_return 只能用于评价
 - Small sample results are not stable and have no live-trading meaning.
 - No investment advice is provided.
 
+## 2026-05-28 Round 11 - Demo Polish And Deployment Readiness
+
+### Goal
+
+Polish QuantCoach into a demo-ready and portfolio-ready project without adding new quant labs, changing stable backend calculations, adding a database, adding login, or changing existing API contracts.
+
+### Completed
+
+- Reworked the homepage into a clearer product landing and demo entry:
+  - Hero positioning.
+  - Prompt input.
+  - `Start Training`.
+  - `Guided Demo`.
+  - Product Workflow cards.
+  - Why not just Codex section.
+  - Demo Path section.
+  - Safety Boundary section.
+- Added Guided Demo route:
+
+```text
+/data-audit?demo=1
+```
+
+- Data Audit now auto-loads the sample CSV when `demo=1`.
+- Added shared frontend component:
+
+```text
+frontend/components/common/SafetyNotice.tsx
+```
+
+- Added SafetyNotice to:
+  - `/factor-lab`
+  - `/backtest-lab`
+  - `/sensitivity-lab`
+  - `/oos-lab`
+- Improved page-top copy for:
+  - `/data-audit`
+  - `/factor-lab`
+  - `/backtest-lab`
+  - `/sensitivity-lab`
+  - `/oos-lab`
+  - `/interview`
+  - `/progress`
+- Completed demo path navigation:
+  - Data Audit -> Factor Lab
+  - Factor Lab -> Backtest Lab
+  - Backtest Lab -> Sensitivity Lab
+  - Sensitivity Lab -> OOS Lab
+  - OOS Lab -> Interview
+  - Interview -> Progress
+- Added docs:
+  - `docs/DEMO_GUIDE.md`
+  - `docs/INTERVIEW_TALK_TRACK.md`
+  - `docs/PORTFOLIO_SUMMARY.md`
+  - `docs/DEPLOYMENT_GUIDE.md`
+  - `docs/screenshots/.gitkeep`
+- Reworked root README into a formal portfolio/project README.
+- Updated frontend README with Guided Demo and SafetyNotice notes.
+
+### Verification
+
+Backend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m pytest
+```
+
+Result:
+
+```text
+57 passed in 2.68s
+```
+
+Frontend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run build
+```
+
+Result:
+
+```text
+Compiled successfully
+Route / -> static, 5.45 kB
+Route /data-audit -> static, 14.9 kB
+Route /factor-lab -> static, 5.17 kB
+Route /backtest-lab -> static, 5.73 kB
+Route /sensitivity-lab -> static, 5.62 kB
+Route /oos-lab -> static, 5.87 kB
+Route /interview -> static, 10.4 kB
+Route /progress -> static, 4.96 kB
+```
+
+Manual browser checks:
+
+```text
+Homepage opens and shows Guided Demo, Product Workflow, Why not just Codex, Demo Path, and Safety Boundary
+TopNav shows Workspace, Data Audit, Factor Lab, Backtest Lab, Sensitivity, OOS Lab, Interview, and Progress
+Guided Demo opens /data-audit?demo=1
+Data Audit sample auto-loads and shows Data Readiness Score
+Factor Lab, Backtest Lab, Sensitivity Lab, and OOS Lab open
+SafetyNotice is visible on all four core Lab pages
+Progress Dashboard opens
+Factor Lab sample run succeeds
+Coach Explain still shows Template explanation, Risk Review, and Interview Answer
+New docs exist under docs/
+```
+
+### Known Gaps
+
+- No production deployment has been performed yet.
+- Screenshots are prepared as placeholders but not captured in this round.
+- No database or login.
+- localStorage history remains browser-local.
+- Coach Explain defaults to fallback templates unless OpenAI is configured.
+- Quant labs remain teaching demos and do not provide investment advice.
+
 ## 2026-05-26 Round 7 - Backtest Lab Quantile Backtest Demo
 
 ### Goal

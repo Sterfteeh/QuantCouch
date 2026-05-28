@@ -1,27 +1,67 @@
 # QuantCoach
 
-QuantCoach is a learning-oriented quant training Agent workspace for students preparing for quant research, quant development, financial engineering, and data science internships.
+QuantCoach is a training-first quant learning agent for internship preparation.
 
-The MVP is intentionally simple: the backend uses deterministic rules plus minimal factor, grouped-backtest, and parameter-sensitivity demos, and the frontend renders structured training workflows. There is no real LLM, database, login, payment, voice input, trading, or full backtest engine yet.
+中文定位：面向量化实习求职者的训练型 Agent 工作台，帮助用户从题目理解、数据审计、因子评价、回测验证到面试答辩，系统掌握量化研究流程。
 
-## Current Status
+This project is not a normal code generator and not a pure chatbot. It combines structured learning, small but real quant calculations, risk education, Coach explanations, interview practice, and local progress tracking.
 
-- Backend FastAPI service is implemented.
-- `GET /api/health` and `POST /api/analyze` are available.
-- Frontend Next.js App Router MVP is implemented.
-- The home page lets users submit a quant task.
-- The workspace calls the backend and renders chat, learning steps, React Flow mindmap, parameters, risks, knowledge points, interview follow-ups, and a study summary.
-- `/interview` is now an independent Interview Defense Mode page with question generation, filters, answer practice, mock scoring, missing points, and improved answers.
-- `/progress` is now a local learning profile dashboard backed by browser `localStorage`.
-- Workspace analyses and interview answer scores are saved to local training history.
-- `/data-audit` is a local CSV Data Audit Lab that parses CSV fields in the browser, scores data readiness, flags leakage risks, and saves `data_audit` training records.
-- `/factor-lab` runs a minimal backend factor experiment from CSV: 1-day momentum, future 1-day return, IC, Rank IC, explanations, and risks.
-- `/backtest-lab` runs a minimal quantile backtest training demo from CSV: momentum factor groups, group forward returns, top-bottom spread, cost-adjusted spread, monotonicity, explanations, and risks.
-- `/sensitivity-lab` scans momentum windows, group counts, and transaction costs to teach parameter robustness, cost sensitivity, and overfitting risk.
-- `/oos-lab` runs a train/test out-of-sample validation demo to teach parameter selection, test degradation, and overfitting risk.
-- `/api/coach/explain` provides structured Coach explanations for lab results. It uses fallback templates by default and can optionally use OpenAI when configured.
+## Screenshots
 
-## Backend Quick Start
+Screenshots are planned under:
+
+```text
+docs/screenshots/
+```
+
+Suggested capture list:
+
+- `homepage.png`
+- `workspace.png`
+- `factor-lab.png`
+- `progress.png`
+
+## Core Modules
+
+- Home `/`: product positioning, prompt entry, Guided Demo path.
+- Workspace `/workspace`: problem breakdown, learning steps, parameters, risks, mindmap, interview follow-ups.
+- Data Audit `/data-audit`: browser-local CSV field audit and leakage warnings.
+- Factor Lab `/factor-lab`: minimal momentum factor IC / Rank IC experiment.
+- Backtest Lab `/backtest-lab`: quantile group return and top-bottom spread demo.
+- Sensitivity Lab `/sensitivity-lab`: parameter sensitivity and cost sensitivity scan.
+- OOS Lab `/oos-lab`: train/test out-of-sample validation demo.
+- Interview `/interview`: generated questions, answer practice, mock scoring, missing points.
+- Progress `/progress`: localStorage learning history and weak-area dashboard.
+- Coach Explain `/api/coach/explain`: explanation-only Coach layer for existing lab results.
+
+## Tech Stack
+
+Frontend:
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- React Flow
+- papaparse
+- lucide-react
+
+Backend:
+
+- Python
+- FastAPI
+- Pydantic
+- pandas
+- scipy
+- pytest
+- uvicorn
+
+Storage:
+
+- Browser localStorage key: `quantcoach_training_history_v1`
+
+## Local Quick Start
+
+Backend:
 
 ```powershell
 cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
@@ -31,13 +71,7 @@ pip install -r requirements.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Backend base URL:
-
-```text
-http://127.0.0.1:8000
-```
-
-## Frontend Quick Start
+Frontend:
 
 ```powershell
 cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
@@ -45,29 +79,71 @@ npm install
 npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-Frontend URL:
+Open:
 
 ```text
 http://127.0.0.1:3000
 ```
 
-Frontend environment variable:
+## Environment Variables
+
+Frontend:
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-If the variable is missing, the frontend defaults to `http://127.0.0.1:8000`.
-
-Optional Coach LLM environment variables:
+Backend:
 
 ```env
+APP_ENV=development
+CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 OPENAI_API_KEY=
 COACH_LLM_PROVIDER=none
 COACH_LLM_MODEL=gpt-4.1-mini
 ```
 
-When `OPENAI_API_KEY` is empty or `COACH_LLM_PROVIDER=none`, Coach explanations use deterministic fallback templates.
+Coach Explain uses fallback templates when `OPENAI_API_KEY` is empty or `COACH_LLM_PROVIDER=none`.
+
+## API List
+
+- `GET /api/health`
+- `POST /api/analyze`
+- `POST /api/factor-lab/analyze`
+- `POST /api/backtest-lab/analyze`
+- `POST /api/sensitivity-lab/analyze`
+- `POST /api/oos-lab/analyze`
+- `POST /api/coach/explain`
+
+Full contract:
+
+```text
+docs/API_CONTRACT.md
+```
+
+## Demo Flow
+
+Recommended path:
+
+1. Open the homepage and explain the training-first positioning.
+2. Click `Guided Demo` to enter `/data-audit?demo=1`.
+3. Review CSV fields, leakage risks, and recommended next step.
+4. Run Factor Lab with `factor_lab_sample.csv`.
+5. Run Backtest Lab with `backtest_lab_sample.csv`.
+6. Run Sensitivity Lab with `backtest_lab_sample.csv`.
+7. Run OOS Lab with `oos_lab_sample.csv`.
+8. Click `Explain this result` on a lab result.
+9. Practice one answer in Interview Defense Mode.
+10. Open Progress Dashboard to review training history.
+
+Detailed guide:
+
+```text
+docs/DEMO_GUIDE.md
+docs/INTERVIEW_TALK_TRACK.md
+docs/PORTFOLIO_SUMMARY.md
+docs/DEPLOYMENT_GUIDE.md
+```
 
 ## Tests And Build
 
@@ -85,104 +161,28 @@ cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
 npm run build
 ```
 
-## Current Product Flow
-
-Workspace:
-
-1. Open `http://127.0.0.1:3000`.
-2. Enter a quant written-test or interview problem.
-3. Click `Start Training`.
-4. The app navigates to `/workspace?prompt=...`.
-5. The workspace calls `POST /api/analyze`.
-6. The page renders the structured training board.
-
-Interview:
-
-1. Open `http://127.0.0.1:3000/interview`.
-2. Enter a quant project or choose an example prompt.
-3. Click `Generate Interview Questions`.
-4. Filter questions by difficulty and inferred category.
-5. Practice one answer.
-6. Click `Score My Answer`.
-7. Review score, covered points, missing points, feedback, and improved answer.
-
-Progress:
-
-1. Complete at least one workspace analysis or interview scoring session.
-2. Open `http://127.0.0.1:3000/progress`.
-3. Review total sessions, interview sessions, workspace sessions, and average score.
-4. Check Coverage, Clarity, and Risk Awareness progress bars.
-5. Review weak areas, common missing points, common risks, and recent sessions.
-6. Start the next recommended prompt in either Workspace or Interview mode.
-
-Data Audit:
-
-1. Open `http://127.0.0.1:3000/data-audit`.
-2. Upload a `.csv` file or use the bundled sample CSV.
-3. Review field recognition, the first 5 preview rows, readiness score, audit risks, and suitable quant tasks.
-4. The raw CSV is parsed locally in the browser and is not uploaded to the backend.
-5. The audit result is saved to local training history with `source=data_audit`.
-
-Factor Lab:
-
-1. Open `http://127.0.0.1:3000/factor-lab`.
-2. Upload a CSV with `date`, `symbol`, and `close`, or use the bundled sample CSV.
-3. Click `Run Factor Experiment`.
-4. Review IC Mean, Rank IC Mean, valid IC dates, calculated rows, explanations, and risks.
-5. The result is saved to local training history with `source=factor_lab`.
-
-Backtest Lab:
-
-1. Open `http://127.0.0.1:3000/backtest-lab`.
-2. Upload a CSV with `date`, `symbol`, and `close`, or use the bundled sample CSV.
-3. Click `Run Quantile Backtest`.
-4. Review Top-Bottom Spread, Cost Adjusted Spread, monotonicity, group returns, daily group returns, explanations, and risks.
-5. The result is saved to local training history with `source=backtest_lab`.
-
-Sensitivity Lab:
-
-1. Open `http://127.0.0.1:3000/sensitivity-lab`.
-2. Upload a CSV with `date`, `symbol`, and `close`, or use the bundled Backtest Lab sample CSV.
-3. Configure `momentum_windows`, `group_counts`, `transaction_costs`, and `forward_horizon`.
-4. Click `Run Sensitivity Analysis`.
-5. Review Stability Score, Positive Ratio, Monotonic Ratio, Cost Sensitive, Best/Worst combinations, results table, explanations, and risks.
-6. The result is saved to local training history with `source=sensitivity_lab`.
-
-Out-of-Sample Lab:
-
-1. Open `http://127.0.0.1:3000/oos-lab`.
-2. Upload a CSV with `date`, `symbol`, and `close`, or use the bundled OOS Lab sample CSV.
-3. Configure `train_ratio`, `momentum_windows`, `group_count`, `transaction_cost`, and `forward_horizon`.
-4. Click `Run OOS Validation`.
-5. Review Train/Test Split, Selected Parameter, Train vs Test metrics, degradation, passed_oos, and overfitting risk.
-6. Click `Explain this result` to get a Coach explanation and interview framing.
-7. The result is saved to local training history with `source=oos_lab`.
-
-Coach Explain:
-
-1. Run Factor Lab, Backtest Lab, Sensitivity Lab, or OOS Lab.
-2. Click `Explain this result`.
-3. Review the Coach explanation card: executive summary, learning explanation, risk review, interview answer, next steps, and disclaimer.
-4. The default provider is `fallback`; with OpenAI configured it can return `openai`.
-
-Local history key:
-
-```text
-quantcoach_training_history_v1
-```
-
 ## Current Limits
 
-- No real LLM integration.
-- No real semantic answer scoring.
-- No full backtest engine, trading simulation, transaction-cost model, or investment advice.
-- CSV audit is local field profiling only; no raw file upload or real backtest is performed.
-- Factor Lab is a minimal factor-evaluation demo; `future_return` is used only for evaluation and must not be used as a signal.
-- Backtest Lab is a minimal grouped-return teaching demo; it is not a full trading system and does not model real slippage, liquidity, or execution constraints.
-- Sensitivity Lab is a parameter-scan teaching demo; it does not perform sample-out validation or prove production robustness.
-- OOS Lab is a simplified sample-out validation demo; it does not perform rolling-window validation, full execution simulation, or production robustness proof.
-- Coach Explain only explains existing results; it does not recalculate metrics, modify results, or provide investment advice.
-- No user login, database, or account-based learning profile.
-- Progress history is browser-local only and does not sync across devices.
-- No voice input or speech recognition.
-- Fallback sample data appears if the backend is unavailable.
+- No real trading system.
+- No live trading API.
+- No stock recommendations.
+- No database or login.
+- Training history is localStorage only.
+- Coach Explain defaults to fallback templates unless OpenAI is configured.
+- Lab results are teaching demos, not production backtests.
+- Sample CSVs are small and not statistically meaningful.
+
+## Roadmap
+
+1. Deploy frontend and backend.
+2. Add screenshots and a short demo video.
+3. Add LLM semantic scoring for interview answers.
+4. Add backend data audit with full-file profiling.
+5. Add rolling-window validation and richer backtest diagnostics.
+6. Add database-backed learning history and user accounts.
+
+## Safety Disclaimer
+
+QuantCoach is for education, interview preparation, and portfolio demonstration only. It is not investment advice, not a trading system, and does not guarantee future performance.
+
+本项目仅用于量化学习、面试训练和作品集展示，不构成投资建议，不是实盘交易系统，也不保证未来表现。

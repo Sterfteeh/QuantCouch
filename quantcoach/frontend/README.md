@@ -48,6 +48,7 @@ npm run build
 ## Pages
 
 - `/`: home page with product intro, prompt input, and feature cards.
+- `/`: now includes Guided Demo, Product Workflow, Why not just Codex, Demo Path, and Safety Boundary sections.
 - `/workspace`: training workspace. Reads `prompt` from the URL and calls the backend automatically.
 - `/interview`: Interview Defense Mode with question generation, difficulty/category filters, answer practice, mock scoring, missing points, and improved answers.
 - `/data-audit`: local CSV field audit lab with preview, readiness score, leakage warnings, and recommended quant tasks.
@@ -222,6 +223,19 @@ Current behavior:
   - `LLM assisted explanation` when backend provider is `openai`.
 - Does not ask the LLM to calculate or change metrics.
 - Does not save a separate training-history record in this first version.
+
+## Demo Polish
+
+- `Guided Demo` on the homepage opens `/data-audit?demo=1`.
+- Data Audit auto-loads the sample CSV when `demo=1`.
+- Core lab pages share `SafetyNotice`.
+- Recommended next-step links form a complete demo path:
+  - Data Audit -> Factor Lab
+  - Factor Lab -> Backtest Lab
+  - Backtest Lab -> Sensitivity Lab
+  - Sensitivity Lab -> OOS Lab
+  - OOS Lab -> Interview
+  - Interview -> Progress
 
 ## Fallback Behavior
 

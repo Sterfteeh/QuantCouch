@@ -4,6 +4,7 @@ import { AlertCircle, Loader2, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 
 import { CoachExplainAction, CoachExplanationPanel } from "@/components/coach/CoachExplanationPanel";
+import { SafetyNotice } from "@/components/common/SafetyNotice";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { explainWithCoach, runSensitivityLab } from "@/lib/api";
@@ -142,7 +143,7 @@ export function SensitivityLabClient() {
               <h1 className="mt-4 text-3xl font-black text-slate-950 md:text-4xl">Sensitivity Lab</h1>
               <p className="mt-2 text-lg font-semibold text-slate-700">参数敏感性分析：检查策略是否稳健</p>
               <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-                上传一份包含 date、symbol、close 的 CSV，系统会扫描不同窗口、分组数和交易成本，帮助你判断结果是否稳定、是否可能只是某个参数组合下好看。
+                上传一份包含 date、symbol、close 的 CSV，系统会扫描不同窗口、分组数和交易成本，训练你判断结果是否稳定、是否可能只是某个参数组合下好看。当前限制：这是参数敏感性教学 demo，不证明策略可实盘。
               </p>
             </div>
             {isRunning ? (
@@ -158,6 +159,10 @@ export function SensitivityLabClient() {
             )}
           </div>
         </section>
+
+        <div className="mt-5">
+          <SafetyNotice />
+        </div>
 
         {error ? (
           <div className="mt-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">

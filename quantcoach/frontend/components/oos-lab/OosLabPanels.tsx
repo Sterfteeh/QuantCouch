@@ -1,4 +1,5 @@
-import { AlertTriangle, BookOpenCheck, CalendarRange, Database, ListChecks } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, BookOpenCheck, CalendarRange, Database, ListChecks, MessageSquareText } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -138,6 +139,13 @@ export function OosNextStepsPanel({
             </div>
           ))}
         </div>
+        <Link
+          href="/interview"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-slate-950/15 transition hover:bg-slate-800"
+        >
+          <MessageSquareText size={16} aria-hidden="true" />
+          Practice interview defense
+        </Link>
       </CardBody>
     </Card>
   );

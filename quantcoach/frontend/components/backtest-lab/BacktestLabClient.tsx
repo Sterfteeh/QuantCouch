@@ -4,6 +4,7 @@ import { AlertCircle, Layers3, Loader2 } from "lucide-react";
 import { useState } from "react";
 
 import { CoachExplainAction, CoachExplanationPanel } from "@/components/coach/CoachExplanationPanel";
+import { SafetyNotice } from "@/components/common/SafetyNotice";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { explainWithCoach, runBacktestLab } from "@/lib/api";
@@ -144,7 +145,7 @@ export function BacktestLabClient() {
               <h1 className="mt-4 text-3xl font-black text-slate-950 md:text-4xl">Backtest Lab</h1>
               <p className="mt-2 text-lg font-semibold text-slate-700">分组回测训练实验：从因子到分层收益</p>
               <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-                上传一份包含 date、symbol、close 的 CSV，系统会计算一个最小动量因子，并用分组回测检查高因子组是否相对低因子组有更好的未来收益。
+                上传一份包含 date、symbol、close 的 CSV，系统会计算一个最小动量因子，并训练你用分组收益、top-bottom spread、交易成本和单调性检查因子分层效果。当前限制：这是教学用分组回测 demo，不是真实交易系统。
               </p>
             </div>
             {isRunning ? (
@@ -160,6 +161,10 @@ export function BacktestLabClient() {
             )}
           </div>
         </section>
+
+        <div className="mt-5">
+          <SafetyNotice />
+        </div>
 
         {error ? (
           <div className="mt-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">
