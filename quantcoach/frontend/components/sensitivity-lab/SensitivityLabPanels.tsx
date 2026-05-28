@@ -1,4 +1,5 @@
 import { AlertTriangle, BookOpenCheck, Database, ListChecks } from "lucide-react";
+import Link from "next/link";
 
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
@@ -118,6 +119,13 @@ export function SensitivityNextStepsPanel({
             </div>
           ))}
         </div>
+        <Link
+          href="/oos-lab"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
+        >
+          <ListChecks size={16} aria-hidden="true" />
+          Run out-of-sample validation
+        </Link>
       </CardBody>
     </Card>
   );

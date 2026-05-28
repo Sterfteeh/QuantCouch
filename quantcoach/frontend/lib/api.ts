@@ -5,6 +5,7 @@ import type {
   CoachExplainResponse,
   CoachSourceType,
   FactorLabResponse,
+  OosLabResponse,
   SensitivityLabResponse
 } from "./types";
 
@@ -192,6 +193,54 @@ export async function runSensitivityLab(
   }
 
   return response.json() as Promise<SensitivityLabResponse>;
+}
+
+export async function runOosLab(
+  file: File,
+  options: {
+    trainRatio?: number;
+    momentumWindows?: string;
+    groupCount?: number;
+    transactionCost?: number;
+    forwardHorizon?: number;
+  } = {},
+  timeoutMs = 18000
+): Promise<OosLabResponse> {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("train_ratio", String(options.trainRatio ?? 0.6));
+  formData.append("momentum_windows", options.momentumWindows ?? "1,2,3");
+  formData.append("group_count", String(options.groupCount ?? 3));
+  formData.append("transaction_cost", String(options.transactionCost ?? 0.001));
+  formData.append("forward_horizon", String(options.forwardHorizon ?? 1));
+
+  let response: Response;
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/oos-lab/analyze`, {
+      method: "POST",
+      body: formData,
+      signal: controller.signal
+    });
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+
+  if (!response.ok) {
+    let detail = `OOS Lab request failed with status ${response.status}`;
+    try {
+      const body = (await response.json()) as { detail?: string };
+      if (body.detail) {
+        detail = body.detail;
+      }
+    } catch {
+      // Keep the status-based message when the backend does not return JSON.
+    }
+    throw new QuantCoachApiError(detail, response.status);
+  }
+
+  return response.json() as Promise<OosLabResponse>;
 }
 
 export async function explainWithCoach(

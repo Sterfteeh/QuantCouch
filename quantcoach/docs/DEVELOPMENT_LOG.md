@@ -1039,3 +1039,142 @@ Confirmed Template explanation, Executive Summary, Risk Review, Interview Answer
 - LLM does not and must not participate in numeric calculation.
 - Explanation quality depends on payload quality.
 - No investment advice is provided.
+
+## 2026-05-27 Round 10 - Out-of-Sample Lab Validation Demo
+
+### Goal
+
+Add a simplified out-of-sample validation teaching demo without building a real trading system, adding login, adding a database, or changing existing `/api/analyze`, Factor Lab, Backtest Lab, Sensitivity Lab, or Coach Explain contracts.
+
+### Completed
+
+- Added backend endpoint:
+
+```text
+POST /api/oos-lab/analyze
+```
+
+- Added backend service `oos_lab_service.py`.
+- Reused the existing Backtest Lab grouped-return calculation for train/test evaluation.
+- Added date-based train/test splitting with `train_ratio=0.6` by default.
+- Added train-period parameter scan for comma-separated `momentum_windows`.
+- Added selected-parameter logic:
+  - choose the train result with the highest `cost_adjusted_spread`
+  - evaluate the same selected `momentum_window` on the test period
+- Added generalization metrics:
+  - `train_cost_adjusted_spread`
+  - `test_cost_adjusted_spread`
+  - `degradation`
+  - `degradation_ratio`
+  - `passed_oos`
+  - `overfitting_risk`
+- Added OOS risks for sample-out degradation, parameter overfitting, small samples, non-trading-system boundary, and no investment advice.
+- Extended Coach Explain `source_type` to support `oos_lab`.
+- Added OOS fallback explanation, risk review, and interview answer framing.
+- Added backend tests for:
+  - valid sample CSV
+  - missing `date`
+  - missing `symbol`
+  - missing `close`
+  - response shape
+  - `passed_oos`
+  - overfitting-risk bucket
+  - too-few-date handling
+  - sample-out / overfitting risk prompts
+  - Coach `oos_lab` fallback response
+- Added frontend `/oos-lab` page.
+- Added frontend `runOosLab(file, options)` API client using FormData.
+- Added OOS Lab response types.
+- Added sample CSV:
+
+```text
+frontend/public/samples/oos_lab_sample.csv
+```
+
+- Added OOS Lab UI:
+  - CSV upload
+  - Use sample CSV
+  - Download sample CSV
+  - parameter settings card
+  - Run OOS Validation button
+  - Train/Test Split card
+  - Selected Parameter card
+  - Train vs Test metric cards
+  - Train Results table
+  - Test Result card
+  - explanation cards
+  - risk panel
+  - recommended next steps
+  - Coach Explain panel
+- Saves successful OOS runs to local training history with `source=oos_lab`.
+- `/progress` now counts OOS Lab Sessions and shows `oos_lab` recent sessions.
+- OOS Lab risks flow into Most Common Risks.
+- TopNav now links to `/oos-lab`.
+- `/sensitivity-lab` next-step panel now links to OOS Lab.
+
+### Verification
+
+Backend:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\backend
+python -m pytest
+```
+
+Result:
+
+```text
+57 passed in 1.99s
+```
+
+Frontend build:
+
+```powershell
+cd C:\Users\23027\Documents\quantcouch\quantcoach\frontend
+npm run build
+```
+
+Result:
+
+```text
+Compiled successfully
+Route /oos-lab -> static, 5.65 kB
+```
+
+Browser smoke result:
+
+```text
+Started backend on http://127.0.0.1:8000
+Started frontend on http://127.0.0.1:3000
+Opened /oos-lab
+Clicked Use sample CSV
+Confirmed Loaded: oos_lab_sample.csv
+Clicked Run OOS Validation
+Confirmed Train/Test Split rendered
+Confirmed Selected Parameter rendered
+Confirmed Train vs Test rendered
+Confirmed Overfitting Risk rendered
+Confirmed sample-out risk panel rendered
+Confirmed Saved to training history.
+Clicked Explain this result
+Confirmed Template explanation
+Confirmed Executive Summary
+Confirmed Risk Review
+Confirmed Interview Answer
+Opened /progress
+Confirmed OOS Lab Sessions
+Confirmed oos_lab recent session
+Confirmed OOS Lab: oos_lab_sample.csv
+Confirmed Most Common Risks includes OOS risk
+```
+
+### Known Gaps
+
+- Current OOS Lab is a simplified train/test validation demo.
+- It is not a real trading system.
+- No realistic slippage model.
+- No liquidity constraints.
+- No real rebalance execution.
+- Date split is simple and not a rolling or walk-forward validation.
+- Small sample results are not stable and have no live-trading meaning.
+- No investment advice is provided.

@@ -122,6 +122,21 @@ The first version shows:
 
 This is not sample-out validation and does not model real slippage, liquidity, order execution, or investment advice.
 
+### Out-of-Sample Lab
+
+User uploads a CSV with `date`, `symbol`, and `close`, or uses the bundled OOS sample file. QuantCoach runs a minimal train/test validation demo:
+
+- Split unique dates into train and test periods.
+- Scan momentum windows on the train period only.
+- Select the train parameter with the highest cost-adjusted spread.
+- Evaluate the same selected parameter on the test period.
+- Show train vs test cost-adjusted spread, degradation, passed_oos, and overfitting risk.
+- Explain why the test period must not be used for parameter tuning.
+- Save the experiment into local training history as `source=oos_lab`.
+- Support Coach Explain for interview framing and risk review.
+
+This is not a full trading system, not rolling-window validation, and does not model real slippage, liquidity, order execution, or investment advice.
+
 ### Coach Explain
 
 After a lab run, the user can request a structured explanation of the existing result. QuantCoach explains:
@@ -148,8 +163,10 @@ Coach Explain is explanation-only. It does not recalculate metrics, change paylo
 - Frontend `/backtest-lab` grouped-return teaching page.
 - Backend `/api/sensitivity-lab/analyze` minimal parameter-sensitivity API.
 - Frontend `/sensitivity-lab` robustness teaching page.
+- Backend `/api/oos-lab/analyze` minimal sample-out validation API.
+- Frontend `/oos-lab` train/test validation teaching page.
 - Backend `/api/coach/explain` structured explanation API.
-- Frontend Coach explanation panel for Factor Lab, Backtest Lab, and Sensitivity Lab.
+- Frontend Coach explanation panel for Factor Lab, Backtest Lab, Sensitivity Lab, and OOS Lab.
 - React Flow mindmap.
 - Rule-template interview scoring.
 - Browser localStorage training history with key `quantcoach_training_history_v1`.
@@ -170,11 +187,12 @@ Coach Explain is explanation-only. It does not recalculate metrics, change paylo
 - Full factor backtest, transaction-cost simulation, portfolio construction, or live trading.
 - Realistic order execution, liquidity constraints, or production-grade quantile backtesting.
 - Formal sample-out validation, walk-forward testing, or production-grade parameter optimization.
+- Production-grade sample-out validation, walk-forward testing, or parameter optimization.
 - LLM-based numerical computation or investment advice.
 
 ## Roadmap
 
-1. Add sample-out validation and rolling-window demos.
+1. Add rolling-window validation and richer sample-out diagnostics.
 2. Connect Coach Explain to Data Audit and Workspace.
 3. Add semantic answer scoring and automatic assessment.
 4. Add backend data audit service for full CSV profiling.

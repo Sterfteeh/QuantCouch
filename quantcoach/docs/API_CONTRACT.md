@@ -245,7 +245,7 @@ Explains an existing QuantCoach result for learning, risk review, and interview 
 
 Fields:
 
-- `source_type`: `factor_lab`, `backtest_lab`, `sensitivity_lab`, `data_audit`, `workspace`, or `interview`.
+- `source_type`: `factor_lab`, `backtest_lab`, `sensitivity_lab`, `oos_lab`, `data_audit`, `workspace`, or `interview`.
 - `user_prompt`: optional string.
 - `payload`: existing result JSON.
 - `mode`: `learning`, `interview`, or `risk_review`.
@@ -509,3 +509,113 @@ date, symbol, close
   - 20 if `cost_sensitive=true`
   - 25 if more than half of combinations have `valid_dates=0`
 - Missing required columns return HTTP 400 with a message naming the missing fields.
+
+## POST /api/oos-lab/analyze
+
+Runs a minimal out-of-sample validation teaching demo from a CSV file. This endpoint does not change the `/api/analyze`, Factor Lab, Backtest Lab, or Sensitivity Lab contracts.
+
+### Request
+
+Content type:
+
+```text
+multipart/form-data
+```
+
+Fields:
+
+- `file`: CSV file. Required.
+- `train_ratio`: number between 0 and 1. Default `0.6`.
+- `momentum_windows`: comma-separated integers. Default `1,2,3`.
+- `group_count`: integer. Default `3`.
+- `transaction_cost`: number. Default `0.001`.
+- `forward_horizon`: integer. Default `1`.
+
+Required CSV columns after lowercasing and stripping field names:
+
+```text
+date, symbol, close
+```
+
+### Response Shape
+
+```json
+{
+  "experiment": {
+    "task_type": "oos_lab",
+    "train_ratio": 0.6,
+    "momentum_windows": [1, 2, 3],
+    "group_count": 3,
+    "transaction_cost": 0.001,
+    "forward_horizon": 1,
+    "summary": "..."
+  },
+  "data_profile": {
+    "rows": 50,
+    "columns": ["date", "symbol", "close", "volume"],
+    "start_date": "2024-01-01",
+    "end_date": "2024-01-10",
+    "asset_count": 5,
+    "train_start": "2024-01-01",
+    "train_end": "2024-01-06",
+    "test_start": "2024-01-07",
+    "test_end": "2024-01-10"
+  },
+  "train_results": [
+    {
+      "momentum_window": 1,
+      "top_bottom_spread": 0.002,
+      "cost_adjusted_spread": 0.0,
+      "is_monotonic": true,
+      "valid_dates": 3
+    }
+  ],
+  "selected_parameter": {
+    "momentum_window": 1,
+    "selection_metric": "train_cost_adjusted_spread",
+    "reason": "Selected by highest train cost-adjusted spread"
+  },
+  "test_result": {
+    "momentum_window": 1,
+    "top_bottom_spread": 0.001,
+    "cost_adjusted_spread": -0.001,
+    "is_monotonic": false,
+    "valid_dates": 2
+  },
+  "generalization": {
+    "train_cost_adjusted_spread": 0.002,
+    "test_cost_adjusted_spread": -0.001,
+    "degradation": 0.003,
+    "degradation_ratio": 1.5,
+    "passed_oos": false,
+    "overfitting_risk": "high"
+  },
+  "explanations": [
+    {
+      "title": "什么是样本外验证",
+      "content": "..."
+    }
+  ],
+  "risks": [
+    {
+      "level": "WARNING",
+      "title": "样本外退化风险",
+      "description": "训练期表现好但测试期下降，可能说明参数对历史样本过拟合。"
+    }
+  ],
+  "next_steps": ["尝试滚动窗口验证"]
+}
+```
+
+### Calculation Notes
+
+- Unique dates are sorted and split into train and test sets by `train_ratio`.
+- Each `momentum_window` is evaluated only on the train period.
+- The selected parameter is the train result with the highest `cost_adjusted_spread`.
+- The same selected parameter is evaluated once on the test period.
+- `degradation = train_cost_adjusted_spread - test_cost_adjusted_spread`.
+- `degradation_ratio = degradation / abs(train_cost_adjusted_spread)` with zero-division protection.
+- `passed_oos = test_cost_adjusted_spread > 0 and test is_monotonic`.
+- `overfitting_risk` is `high`, `medium`, or `low` based on train/test degradation.
+- This is not rolling-window validation or a full trading backtest.
+- Missing required columns, invalid parameters, or fewer than 4 unique dates return HTTP 400.

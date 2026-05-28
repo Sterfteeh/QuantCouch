@@ -9,6 +9,7 @@ export function TopNav() {
     { href: "/factor-lab", label: "Factor Lab" },
     { href: "/backtest-lab", label: "Backtest Lab" },
     { href: "/sensitivity-lab", label: "Sensitivity" },
+    { href: "/oos-lab", label: "OOS Lab" },
     { href: "/progress", label: "Progress" }
   ];
 

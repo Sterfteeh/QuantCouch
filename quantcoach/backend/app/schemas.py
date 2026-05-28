@@ -108,7 +108,7 @@ class AnalyzeResponse(BaseModel):
     study_summary: StudySummary
 
 
-CoachSourceType = Literal["factor_lab", "backtest_lab", "sensitivity_lab", "data_audit", "workspace", "interview"]
+CoachSourceType = Literal["factor_lab", "backtest_lab", "sensitivity_lab", "oos_lab", "data_audit", "workspace", "interview"]
 CoachMode = Literal["learning", "interview", "risk_review"]
 CoachProvider = Literal["fallback", "openai"]
 

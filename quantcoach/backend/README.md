@@ -9,6 +9,7 @@ FastAPI backend for the QuantCoach MVP. This first version uses a deterministic 
 - `POST /api/factor-lab/analyze` minimal CSV factor evaluation demo.
 - `POST /api/backtest-lab/analyze` minimal CSV quantile backtest teaching demo.
 - `POST /api/sensitivity-lab/analyze` minimal CSV parameter sensitivity teaching demo.
+- `POST /api/oos-lab/analyze` minimal CSV train/test out-of-sample validation demo.
 - `POST /api/coach/explain` structured result explanation API with fallback templates and optional OpenAI support.
 - Keyword-based task detection:
   - `factor_research`
@@ -21,6 +22,7 @@ FastAPI backend for the QuantCoach MVP. This first version uses a deterministic 
 - Pytest coverage for Factor Lab success, missing required fields, response shape, small samples, and future-return risk prompts.
 - Pytest coverage for Backtest Lab success, missing required fields, response shape, small samples, future-return risk prompts, and cost-adjusted spread.
 - Pytest coverage for Sensitivity Lab success, missing required fields, parameter-grid size, stability score, risk prompts, and small samples.
+- Pytest coverage for OOS Lab success, missing required fields, train/test response shape, overfitting-risk buckets, too-few-date handling, and risk prompts.
 - Pytest coverage for Coach explain fallback behavior, source-specific explanations, disclaimer, invalid source handling, and no external API dependency in tests.
 
 ## Setup
@@ -223,11 +225,50 @@ The response includes:
 - `risks`
 - `next_steps`
 
+## Test OOS Lab
+
+`POST /api/oos-lab/analyze` accepts `multipart/form-data`:
+
+- `file`: CSV file
+- `train_ratio`: default `0.6`
+- `momentum_windows`: default `1,2,3`
+- `group_count`: default `3`
+- `transaction_cost`: default `0.001`
+- `forward_horizon`: default `1`
+
+PowerShell example:
+
+```powershell
+Invoke-RestMethod `
+  -Method Post `
+  -Uri http://127.0.0.1:8000/api/oos-lab/analyze `
+  -Form @{
+    file = Get-Item "C:\Users\23027\Documents\quantcouch\quantcoach\frontend\public\samples\oos_lab_sample.csv"
+    train_ratio = "0.6"
+    momentum_windows = "1,2,3"
+    group_count = "3"
+    transaction_cost = "0.001"
+    forward_horizon = "1"
+  }
+```
+
+The response includes:
+
+- `experiment`
+- `data_profile`
+- `train_results`
+- `selected_parameter`
+- `test_result`
+- `generalization`
+- `explanations`
+- `risks`
+- `next_steps`
+
 ## Test Coach Explain
 
 `POST /api/coach/explain` accepts JSON:
 
-- `source_type`: `factor_lab`, `backtest_lab`, `sensitivity_lab`, `data_audit`, `workspace`, or `interview`
+- `source_type`: `factor_lab`, `backtest_lab`, `sensitivity_lab`, `oos_lab`, `data_audit`, `workspace`, or `interview`
 - `user_prompt`: optional original user prompt
 - `payload`: existing result JSON to explain
 - `mode`: `learning`, `interview`, or `risk_review`
@@ -264,6 +305,7 @@ pytest
 - Factor Lab parses CSV for a minimal factor calculation only.
 - Backtest Lab parses CSV for a minimal grouped-return calculation only.
 - Sensitivity Lab parses CSV for a minimal parameter scan only.
+- OOS Lab parses CSV for a simplified train/test validation demo only.
 - Coach Explain only explains existing payloads and never recalculates lab metrics.
 - No full backtest engine, trading execution, realistic slippage, liquidity model, or investment advice.
 - No database, login, or progress persistence yet.

@@ -223,6 +223,72 @@ def _interview_response(source_type: CoachSourceType, mode: CoachMode, payload: 
     )
 
 
+def _oos_lab_response(source_type: CoachSourceType, mode: CoachMode, payload: dict[str, Any]) -> CoachExplainResponse:
+    generalization = payload.get("generalization") if isinstance(payload.get("generalization"), dict) else {}
+    selected = payload.get("selected_parameter") if isinstance(payload.get("selected_parameter"), dict) else {}
+    risk_items = _payload_risks(payload)
+    risk_items.insert(
+        0,
+        CoachRiskReviewItem(
+            level="WARNING",
+            title="Out-of-sample degradation risk",
+            explanation=(
+                "Train performance can look strong while test performance weakens. "
+                "That gap is a practical warning sign for parameter overfitting."
+            ),
+            mitigation="Do not tune on the test period. Add rolling windows, longer samples, and stricter cost assumptions.",
+        ),
+    )
+    return CoachExplainResponse(
+        source_type=source_type,
+        mode=mode,
+        provider="fallback",
+        executive_summary=(
+            "OOS Lab selected momentum_window="
+            f"{selected.get('momentum_window', 'N/A')} on the train split. "
+            f"passed_oos={generalization.get('passed_oos', 'N/A')}, "
+            f"overfitting_risk={generalization.get('overfitting_risk', 'N/A')}. "
+            "Use this as a learning diagnostic, not as a trading conclusion."
+        ),
+        learning_explanation=[
+            CoachExplanationBlock(
+                title="Why out-of-sample validation matters",
+                content=(
+                    "The train period is used to choose a parameter, while the test period checks whether the same parameter still works on later data."
+                ),
+            ),
+            CoachExplanationBlock(
+                title="How to read degradation",
+                content=(
+                    "Degradation compares train cost-adjusted spread with test cost-adjusted spread. A large drop means the selected parameter may be too tailored to history."
+                ),
+            ),
+            CoachExplanationBlock(
+                title="How to say it in an interview",
+                content=(
+                    "Explain the split first, then the selection metric, then whether the test result stayed positive and monotonic, and finally the remaining limits."
+                ),
+            ),
+        ],
+        risk_review=risk_items[:5],
+        interview_answer=_base_interview_answer(
+            "I select parameters only on train data and evaluate the same parameter on test data to check whether the result generalizes.",
+            (
+                "I split the sample by date, scan momentum windows on the train period, select the window with the highest train cost-adjusted spread, "
+                "and then evaluate that exact window on the test period. If the test cost-adjusted spread turns negative or monotonicity disappears, "
+                "I treat it as overfitting risk rather than a tradable result."
+            ),
+        ),
+        next_steps=[
+            "Run rolling-window validation",
+            "Use a longer sample with more regimes",
+            "Reduce parameter search breadth",
+            "Stress test costs and liquidity assumptions",
+        ],
+        disclaimer=DISCLAIMER,
+    )
+
+
 def build_fallback_explanation(source_type: CoachSourceType, mode: CoachMode, payload: dict[str, Any] | None = None) -> CoachExplainResponse:
     safe_payload = payload or {}
     builders = {
@@ -230,6 +296,7 @@ def build_fallback_explanation(source_type: CoachSourceType, mode: CoachMode, pa
         "factor_lab": _factor_lab_response,
         "backtest_lab": _backtest_lab_response,
         "sensitivity_lab": _sensitivity_lab_response,
+        "oos_lab": _oos_lab_response,
         "workspace": _workspace_response,
         "interview": _interview_response,
     }

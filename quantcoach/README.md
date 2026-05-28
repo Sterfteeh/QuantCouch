@@ -18,6 +18,7 @@ The MVP is intentionally simple: the backend uses deterministic rules plus minim
 - `/factor-lab` runs a minimal backend factor experiment from CSV: 1-day momentum, future 1-day return, IC, Rank IC, explanations, and risks.
 - `/backtest-lab` runs a minimal quantile backtest training demo from CSV: momentum factor groups, group forward returns, top-bottom spread, cost-adjusted spread, monotonicity, explanations, and risks.
 - `/sensitivity-lab` scans momentum windows, group counts, and transaction costs to teach parameter robustness, cost sensitivity, and overfitting risk.
+- `/oos-lab` runs a train/test out-of-sample validation demo to teach parameter selection, test degradation, and overfitting risk.
 - `/api/coach/explain` provides structured Coach explanations for lab results. It uses fallback templates by default and can optionally use OpenAI when configured.
 
 ## Backend Quick Start
@@ -147,9 +148,19 @@ Sensitivity Lab:
 5. Review Stability Score, Positive Ratio, Monotonic Ratio, Cost Sensitive, Best/Worst combinations, results table, explanations, and risks.
 6. The result is saved to local training history with `source=sensitivity_lab`.
 
+Out-of-Sample Lab:
+
+1. Open `http://127.0.0.1:3000/oos-lab`.
+2. Upload a CSV with `date`, `symbol`, and `close`, or use the bundled OOS Lab sample CSV.
+3. Configure `train_ratio`, `momentum_windows`, `group_count`, `transaction_cost`, and `forward_horizon`.
+4. Click `Run OOS Validation`.
+5. Review Train/Test Split, Selected Parameter, Train vs Test metrics, degradation, passed_oos, and overfitting risk.
+6. Click `Explain this result` to get a Coach explanation and interview framing.
+7. The result is saved to local training history with `source=oos_lab`.
+
 Coach Explain:
 
-1. Run Factor Lab, Backtest Lab, or Sensitivity Lab.
+1. Run Factor Lab, Backtest Lab, Sensitivity Lab, or OOS Lab.
 2. Click `Explain this result`.
 3. Review the Coach explanation card: executive summary, learning explanation, risk review, interview answer, next steps, and disclaimer.
 4. The default provider is `fallback`; with OpenAI configured it can return `openai`.
@@ -169,6 +180,7 @@ quantcoach_training_history_v1
 - Factor Lab is a minimal factor-evaluation demo; `future_return` is used only for evaluation and must not be used as a signal.
 - Backtest Lab is a minimal grouped-return teaching demo; it is not a full trading system and does not model real slippage, liquidity, or execution constraints.
 - Sensitivity Lab is a parameter-scan teaching demo; it does not perform sample-out validation or prove production robustness.
+- OOS Lab is a simplified sample-out validation demo; it does not perform rolling-window validation, full execution simulation, or production robustness proof.
 - Coach Explain only explains existing results; it does not recalculate metrics, modify results, or provide investment advice.
 - No user login, database, or account-based learning profile.
 - Progress history is browser-local only and does not sync across devices.

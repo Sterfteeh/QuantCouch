@@ -9,7 +9,7 @@ export type Difficulty = "beginner" | "intermediate" | "advanced";
 export type StepStatus = "ready" | "in_progress" | "done";
 export type KnowledgeLevel = "core" | "supporting" | "advanced";
 export type RiskLevel = "INFO" | "WARNING" | "BLOCKER";
-export type CoachSourceType = "factor_lab" | "backtest_lab" | "sensitivity_lab" | "data_audit" | "workspace" | "interview";
+export type CoachSourceType = "factor_lab" | "backtest_lab" | "sensitivity_lab" | "oos_lab" | "data_audit" | "workspace" | "interview";
 export type CoachExplainMode = "learning" | "interview" | "risk_review";
 export type CoachProvider = "fallback" | "openai";
 export type MindMapNodeType = "root" | "stage" | "metric" | "risk" | "output";
@@ -312,6 +312,77 @@ export interface SensitivityLabResponse {
   summary_metrics: SensitivityLabSummaryMetrics;
   explanations: BacktestLabExplanation[];
   risks: SensitivityLabRisk[];
+  next_steps: string[];
+}
+
+export interface OosLabExperiment {
+  task_type: "oos_lab";
+  train_ratio: number;
+  momentum_windows: number[];
+  group_count: number;
+  transaction_cost: number;
+  forward_horizon: number;
+  summary: string;
+}
+
+export interface OosLabDataProfile {
+  rows: number;
+  columns: string[];
+  start_date: string;
+  end_date: string;
+  asset_count: number;
+  train_start: string;
+  train_end: string;
+  test_start: string;
+  test_end: string;
+}
+
+export interface OosLabTrainResult {
+  momentum_window: number;
+  top_bottom_spread: number | null;
+  cost_adjusted_spread: number | null;
+  is_monotonic: boolean;
+  valid_dates: number;
+}
+
+export interface OosLabSelectedParameter {
+  momentum_window: number;
+  selection_metric: string;
+  reason: string;
+}
+
+export interface OosLabTestResult {
+  momentum_window: number;
+  top_bottom_spread: number | null;
+  cost_adjusted_spread: number | null;
+  is_monotonic: boolean;
+  valid_dates: number;
+}
+
+export interface OosLabGeneralization {
+  train_cost_adjusted_spread: number | null;
+  test_cost_adjusted_spread: number | null;
+  degradation: number | null;
+  degradation_ratio: number | null;
+  passed_oos: boolean;
+  overfitting_risk: "low" | "medium" | "high";
+}
+
+export interface OosLabRisk {
+  level: RiskLevel;
+  title: string;
+  description: string;
+}
+
+export interface OosLabResponse {
+  experiment: OosLabExperiment;
+  data_profile: OosLabDataProfile;
+  train_results: OosLabTrainResult[];
+  selected_parameter: OosLabSelectedParameter;
+  test_result: OosLabTestResult;
+  generalization: OosLabGeneralization;
+  explanations: BacktestLabExplanation[];
+  risks: OosLabRisk[];
   next_steps: string[];
 }
 

@@ -65,6 +65,21 @@ def test_coach_sensitivity_lab_mentions_parameter_overfitting(monkeypatch):
     assert "参数过拟合" in response.text
 
 
+def test_coach_oos_lab_mentions_out_of_sample(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    response = post_explain(
+        "oos_lab",
+        {
+            "selected_parameter": {"momentum_window": 1},
+            "generalization": {"passed_oos": False, "overfitting_risk": "high"},
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["source_type"] == "oos_lab"
+    assert "out-of-sample" in response.text.lower() or "oos" in response.text.lower()
+
+
 def test_coach_without_api_key_uses_fallback(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.setenv("COACH_LLM_PROVIDER", "openai")

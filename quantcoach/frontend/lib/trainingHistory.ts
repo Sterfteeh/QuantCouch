@@ -1,4 +1,4 @@
-export type TrainingRecordSource = "workspace" | "interview" | "data_audit" | "factor_lab" | "backtest_lab" | "sensitivity_lab";
+export type TrainingRecordSource = "workspace" | "interview" | "data_audit" | "factor_lab" | "backtest_lab" | "sensitivity_lab" | "oos_lab";
 export type WeakAreaSeverity = "low" | "medium" | "high";
 
 export interface TrainingRecord {
@@ -29,6 +29,7 @@ export interface TrainingStats {
   factorLabSessions: number;
   backtestLabSessions: number;
   sensitivityLabSessions: number;
+  oosLabSessions: number;
   averageScore: number | null;
   averageCoverageScore: number | null;
   averageClarityScore: number | null;
@@ -84,7 +85,8 @@ function sanitizeRecord(value: unknown): TrainingRecord | null {
       candidate.source !== "data_audit" &&
       candidate.source !== "factor_lab" &&
       candidate.source !== "backtest_lab" &&
-      candidate.source !== "sensitivity_lab")
+      candidate.source !== "sensitivity_lab" &&
+      candidate.source !== "oos_lab")
   ) {
     return null;
   }
@@ -336,6 +338,7 @@ export function getTrainingStats(records: TrainingRecord[]): TrainingStats {
   const factorLabRecords = records.filter((record) => record.source === "factor_lab");
   const backtestLabRecords = records.filter((record) => record.source === "backtest_lab");
   const sensitivityLabRecords = records.filter((record) => record.source === "sensitivity_lab");
+  const oosLabRecords = records.filter((record) => record.source === "oos_lab");
   const scoredRecords = interviewRecords.filter((record) => typeof record.totalScore === "number");
   const averageScore = roundAverage(scoredRecords.map((record) => record.totalScore as number));
   const averageCoverageScore = roundAverage(
@@ -362,6 +365,7 @@ export function getTrainingStats(records: TrainingRecord[]): TrainingStats {
     factorLabSessions: factorLabRecords.length,
     backtestLabSessions: backtestLabRecords.length,
     sensitivityLabSessions: sensitivityLabRecords.length,
+    oosLabSessions: oosLabRecords.length,
     averageScore,
     averageCoverageScore,
     averageClarityScore,

@@ -54,6 +54,7 @@ npm run build
 - `/factor-lab`: minimal factor experiment from CSV with IC, Rank IC, explanations, and risk prompts.
 - `/backtest-lab`: minimal quantile backtest demo from CSV with group returns, top-bottom spread, cost-adjusted spread, and risk prompts.
 - `/sensitivity-lab`: parameter sensitivity demo from CSV with stability score, positive ratio, monotonic ratio, cost sensitivity, and best/worst parameter combinations.
+- `/oos-lab`: out-of-sample validation demo from CSV with train/test split, selected train parameter, test degradation, and overfitting risk.
 - `/progress`: local learning profile dashboard based on browser training history.
 
 ## Interview Scoring
@@ -101,6 +102,7 @@ Saved events:
 - `/factor-lab`: saves one record after a successful factor experiment, with `source=factor_lab`.
 - `/backtest-lab`: saves one record after a successful quantile backtest demo, with `source=backtest_lab`.
 - `/sensitivity-lab`: saves one record after a successful parameter sensitivity scan, with `source=sensitivity_lab`.
+- `/oos-lab`: saves one record after a successful out-of-sample validation run, with `source=oos_lab`.
 
 `/progress` uses this history to show total sessions, average interview score, ability progress bars, common missing points, common risks, weak areas, recent sessions, and recommended next prompts.
 
@@ -184,9 +186,31 @@ Sample file:
 frontend/public/samples/backtest_lab_sample.csv
 ```
 
+## Out-of-Sample Lab
+
+`/oos-lab` sends a CSV file to the local FastAPI backend and runs a minimal train/test validation demo.
+
+Current behavior:
+
+- Reuses the lab CSV schema: `date`, `symbol`, and `close`.
+- Splits unique dates by `train_ratio=0.6` by default.
+- Scans comma-separated `momentum_windows` on the train period.
+- Selects the window with the highest train cost-adjusted spread.
+- Evaluates the same selected window on the test period.
+- Shows Train/Test Split, Selected Parameter, Train vs Test metrics, degradation, passed_oos, overfitting risk, train results, explanations, risks, and next steps.
+- Saves risks into local training history as `source=oos_lab`.
+- Supports `Explain this result` through the Coach explanation panel.
+- Does not do rolling-window validation, realistic slippage, liquidity modeling, or execution simulation.
+
+Sample file:
+
+```text
+frontend/public/samples/oos_lab_sample.csv
+```
+
 ## Coach Explain
 
-Factor Lab, Backtest Lab, and Sensitivity Lab show an `Explain this result` button after a successful run.
+Factor Lab, Backtest Lab, Sensitivity Lab, and OOS Lab show an `Explain this result` button after a successful run.
 
 Current behavior:
 
@@ -212,6 +236,7 @@ If `POST /api/analyze` fails, `/workspace` and `/interview` show a warning and r
 - Factor Lab sends the selected CSV to the local backend for a minimal calculation, but does not store raw files.
 - Backtest Lab sends the selected CSV to the local backend for a minimal grouped-return demo, but does not store raw files or perform a full trading backtest.
 - Sensitivity Lab sends the selected CSV to the local backend for a parameter scan, but does not store raw files or prove production robustness.
+- OOS Lab sends the selected CSV to the local backend for a simplified train/test validation demo, but does not store raw files or prove production robustness.
 - Coach Explain only interprets existing results and does not provide investment advice.
 - No backend persistence, login, account profile, or cross-device sync.
 - No speech or voice input.

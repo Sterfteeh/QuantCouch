@@ -27,6 +27,7 @@ def build_coach_prompt(request: CoachExplainRequest) -> list[dict[str, str]]:
         "factor_lab": "Focus on IC, Rank IC, future_return evaluation-only boundary, and why this is not a full backtest.",
         "backtest_lab": "Focus on group returns, Top-Bottom Spread, Cost Adjusted Spread, monotonicity, and trading-cost limitations.",
         "sensitivity_lab": "Focus on Stability Score, Positive Ratio, Monotonic Ratio, Cost Sensitive, and parameter overfitting risk.",
+        "oos_lab": "Focus on train/test split, selected train parameter, test degradation, passed_oos, and overfitting risk.",
         "workspace": "Focus on task type, learning path, key parameters, risks, and study advice.",
         "interview": "Focus on answer score, missing points, stronger interview expression, and follow-up preparation.",
     }[request.source_type]
